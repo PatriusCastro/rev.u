@@ -36,7 +36,7 @@ export default async function Lesson({ params }: PageProps<'/lesson/[...id]'>) {
         {count ? (
           // Sticks to the bottom while reading, so practice is one tap away at any point in the lesson.
           <form className="dock" action={startPractice.bind(null, id)}>
-            <Submit className="btn pri full" pendingText="Starting…">Practise {Math.min(10, count)} problems<ArrowRight {...ic} className="mv" /></Submit>
+            <Submit className="btn pri full" pendingText="Starting…">Practice {Math.min(10, count)} problems<ArrowRight {...ic} className="mv" /></Submit>
           </form>
         ) : <p className="sub">Problems for this topic are on the way.</p>}
       </div></div>

@@ -11,7 +11,7 @@ export function score(t: TopicStat): number {
   return (1 - acc) * t.weight;
 }
 
-/** Weakest first, by (1 − accuracy) × subject weight. Topics with nothing left to practise go last. */
+/** Weakest first, by (1 − accuracy) × subject weight. Topics with nothing left to practice go last. */
 export function rankTopics(topics: TopicStat[]): TopicStat[] {
   return [...topics].sort((a, b) => Number(b.unseen > 0) - Number(a.unseen > 0) || score(b) - score(a));
 }

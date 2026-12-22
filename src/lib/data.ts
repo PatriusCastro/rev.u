@@ -31,7 +31,15 @@ export async function townState(supabase: SupabaseClient) {
   ]);
   const item = (r: { question_id: string; questions: unknown }) => ({ id: r.question_id, topic: (r.questions as { topic_id: string }).topic_id });
   const shown = (today ?? []).filter((x) => { const set = x.attempts as unknown as { mode: string; finished_at: string | null }; return set.mode !== 'mock' || set.finished_at; });
-  return { repeats: (due ?? []).map(item), answers: shown.map((x) => ({ ...item(x), result: x.guessed ? 'guess' : x.correct ? 'right' : 'miss' }) as Answered) };
+  const repeatsDone = shown.some((x) => (x.attempts as unknown as { mode: string }).mode === 'repeat');
+  return { repeatsDone, repeats: (due ?? []).map(item), answers: shown.map((x) => ({ ...item(x), result: x.guessed ? 'guess' : x.correct ? 'right' : 'miss' }) as Answered) };
+}
+
+/** The note to show once a day's repeats are done: the one already shown today, or the oldest one not shown yet. */
+export async function townNote(supabase: SupabaseClient) {
+  const { data } = await supabase.from('town_notes').select('id, body, shown_at').or(`shown_at.is.null,shown_at.gte.${dayOf()}T00:00:00+08:00`)
+    .order('shown_at', { nullsFirst: false }).order('created_at').limit(1).maybeSingle();
+  return data && { id: data.id as string, body: data.body as string, unread: !data.shown_at };
 }
 
 /** Each structure in the town: its light, the reviewer's accuracy there and its weakest topic. */
@@ -43,7 +51,7 @@ export function townStructures({ repeats, answers }: Awaited<ReturnType<typeof t
     return {
       id: s.id, name: s.name, ...light[s.id],
       answered: own.reduce((n, t) => n + t.answered, 0), correct: own.reduce((n, t) => n + t.correct, 0),
-      practise: weakest ? { id: weakest.id, name: weakest.name } : null,
+      practice: weakest ? { id: weakest.id, name: weakest.name } : null,
     };
   });
 }

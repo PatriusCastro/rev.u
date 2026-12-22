@@ -75,6 +75,7 @@ flowchart LR
 ### Town
 
 - The town on Today shows the due repeats of each group of topics as one of nine structures. `src/lib/town.ts` holds the groups and the light rule: problems answered right today, over those plus the ones missed today and the repeats still due. Full light when nothing is due or missed. Practice, repeats and finished mock exams all count; a guess counts on neither side.
+- Residents speak on Today, beside a problem and after an answer. Private notes (`town_notes`) show once the day's repeats are all answered; the app can only read a person's own notes and mark them shown.
 
 ### Final sweep
 

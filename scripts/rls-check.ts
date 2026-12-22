@@ -1,6 +1,6 @@
 // Phase 1 check: one user cannot read or write another user's rows or files.
 // Creates two throwaway users, so run it against a local or staging project, not production.
-// Usage: npm run check:rls   (needs NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY and imported content)
+// Usage: npm run check:rls   (needs NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY and imported content)
 import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
 
@@ -74,4 +74,22 @@ await b.c.from('class_members').delete().eq('class_id', cls!.id).eq('user_id', b
 assert.equal((await b.c.from('questions').select('id').eq('id', `u/rls-${a.id}`)).data?.length, 0, 'B still sees the problem after leaving');
 assert.equal((await b.c.from('quizzes').select('id').eq('id', classQuiz!.id)).data?.length, 0, 'B still sees the class quiz after leaving');
 
-console.log('Access rules hold: user B could not read or change user A’s rows, files, or private content; class sharing works.');
+// Notes: written only from the dashboard. The recipient reads them and marks them shown; nobody else sees them.
+const admin = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false } });
+const { data: note, error: noteError } = await admin.from('town_notes').insert({ user_id: a.id, body: 'A private note' }).select('id').single();
+assert.ifError(noteError);
+assert.ok((await admin.from('town_notes').insert({ user_id: a.id, body: 'x'.repeat(281) })).error, 'a note over 280 characters was accepted');
+assert.ok((await admin.from('town_notes').insert({ user_id: a.id, body: '' })).error, 'an empty note was accepted');
+assert.equal((await a.c.from('town_notes').select('body').eq('id', note!.id)).data?.[0]?.body, 'A private note', 'A cannot read their own note');
+assert.equal((await b.c.from('town_notes').select('*')).data?.length, 0, 'B can read A’s note');
+const signedOut = createClient(url, key, { auth: { persistSession: false } });
+assert.ok((await signedOut.from('town_notes').select('*')).error, 'a signed-out visitor can read notes');
+assert.equal((await b.c.from('town_notes').update({ shown_at: new Date().toISOString() }).eq('id', note!.id).select()).data?.length ?? 0, 0, 'B marked A’s note as shown');
+assert.ok((await a.c.from('town_notes').insert({ user_id: a.id, body: 'mine' })).error, 'a user wrote a note through the app');
+assert.ok((await b.c.from('town_notes').insert({ user_id: a.id, body: 'from B' })).error, 'B wrote a note to A');
+assert.ok((await a.c.from('town_notes').update({ body: 'edited' }).eq('id', note!.id)).error, 'A edited a note');
+assert.ok((await a.c.from('town_notes').update({ user_id: b.id }).eq('id', note!.id)).error, 'A sent their note to B');
+assert.ok((await a.c.from('town_notes').delete().eq('id', note!.id)).error, 'A deleted a note');
+assert.equal((await a.c.from('town_notes').update({ shown_at: new Date().toISOString() }).eq('id', note!.id).select('body, shown_at')).data?.[0]?.body, 'A private note', 'A cannot mark their note as shown');
+
+console.log('Access rules hold: user B could not read or change user A’s rows, files, notes, or private content; class sharing works.');

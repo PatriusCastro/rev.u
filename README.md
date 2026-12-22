@@ -35,3 +35,14 @@ npm run check:rls      # signs up two throwaway users and confirms neither can s
 2. In Supabase Auth, set the Site URL to the app's address and change the "Confirm signup" email link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
 3. Import content with the project's URL and service role key.
 4. Deploy to Vercel with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. The service role key is only for the import script; never give it to the app.
+
+## Private notes
+
+A note shows under the town once that person has answered all of a day's repeats, oldest first, one a day. Add notes in the Supabase dashboard, under SQL Editor. Never put a real note or email in this repo.
+
+```sql
+insert into town_notes (user_id, body)
+select id, 'Your note, up to 280 characters.' from auth.users where email = 'person@example.com';
+```
+
+It should report one row. `shown_at` fills in when the person sees it.

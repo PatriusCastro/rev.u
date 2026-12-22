@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react';
 import { Check, Clock, Minus, Plus, X } from 'lucide-react';
+import { speaker } from '@/lib/residents';
 import { setTown, startPractice, startStructure } from '@/app/actions';
 import type { Structure } from '@/lib/data';
 import type { StructureId } from '@/lib/town';
 import type { Scene } from './town-scene';
+import { Says } from './resident';
 import { Submit } from './submit';
 import { ic, pct } from './ui';
 
@@ -24,8 +26,8 @@ export function Zoom({ scene }: { scene: Scene }) {
 }
 
 /** The town above the repeats button on Today. `children` is the plain card, shown until the town is drawn and
- *  whenever it cannot be. `seen` is the share of problems seen, 0 to 1. */
-export function Town({ structures, seen, foot, children }: { structures: Structure[]; seen: number; foot: React.ReactNode; children: React.ReactNode }) {
+ *  whenever it cannot be. `seen` is the share of problems seen, 0 to 1. `day` picks who speaks when every light is on. */
+export function Town({ structures, seen, day, foot, children }: { structures: Structure[]; seen: number; day: number; foot: React.ReactNode; children: React.ReactNode }) {
   const [scene, setScene] = useState<Scene | null>(null);
   const [failed, setFailed] = useState(false);
   const [plan, setPlan] = useState(false);
@@ -65,6 +67,7 @@ export function Town({ structures, seen, foot, children }: { structures: Structu
 
   if (!scene) return <div className={failed ? undefined : 'townwait'}>{children}</div>;
   const shown = structures.find((s) => s.id === open);
+  const resident = speaker(structures, day);
   const view = (on: boolean) => { setPlan(on); scene.setPlan(on); };
   const keys = (e: React.KeyboardEvent) => {
     if (e.key === 'Escape') setOpen(null);
@@ -102,12 +105,12 @@ export function Town({ structures, seen, foot, children }: { structures: Structu
                 <span><span className="t">{shown.name}</span><span className="sub">{shown.answered ? `${pct(shown.correct, shown.answered)}% right, ${shown.answered} answered` : 'Not started yet'}{shown.fixed ? `. ${shown.fixed} right today` : ''}{shown.missed ? `. ${shown.missed} back tomorrow, and the light with ${shown.missed === 1 ? 'it' : 'them'}` : ''}</span></span>
                 <button type="button" className="ib" aria-label="Close" onClick={() => { setOpen(null); tags.current[shown.id]?.focus(); }}><X {...ic} /></button>
               </div>
-              {shown.practise && <form action={startPractice.bind(null, shown.practise.id)}><Submit className="btn sec full" pendingText="Starting…"><span>Practise {shown.practise.name}</span></Submit></form>}
+              {shown.practice && <form action={startPractice.bind(null, shown.practice.id)}><Submit className="btn sec full" pendingText="Starting…"><span>Practice {shown.practice.name}</span></Submit></form>}
             </>
           )}
         </div>
       </div>
-      <div className="townfoot">{foot}</div>
+      <div className="townfoot"><Says id={resident.id} mood={resident.power < 1 ? 'dark' : 'lit'} />{foot}</div>
     </section>
   );
 }

@@ -39,7 +39,7 @@ await step('code sign-up', async () => {
   await a.fill('input[name=exam_date]', ymd(90)); await a.click('text=Save exam date'); await a.waitForURL(BASE + '/');
 });
 
-// 2. Signing out: asks first; cancelling keeps you signed in. Then a clear message, and the email is filled in for next time.
+// 2. Signing out: asks first; canceling keeps you signed in. Then a clear message, and the email is filled in for next time.
 await step('sign out', async () => {
   await a.click('button[aria-label="Sign out"]');
   check('sign out asks first', await a.locator('dialog.sheet[open]').isVisible());
@@ -47,7 +47,7 @@ await step('sign out', async () => {
   await a.keyboard.press('Escape');
   check('Escape closes it', (await a.locator('dialog.sheet[open]').count()) === 0);
   await a.click('button[aria-label="Sign out"]'); await a.click('dialog.sheet button:has-text("Cancel")');
-  check('cancelling keeps you signed in', (await a.locator('dialog.sheet[open]').count()) === 0 && a.url() === BASE + '/');
+  check('canceling keeps you signed in', (await a.locator('dialog.sheet[open]').count()) === 0 && a.url() === BASE + '/');
   await signOutNow(a); await a.waitForURL(/\/login\?msg=signed_out/);
   check('sign out says so', (await a.textContent('[role=status]')).includes('signed out'));
   check('sign-in form remembers the email', (await a.inputValue('input[name=email]')) === email);

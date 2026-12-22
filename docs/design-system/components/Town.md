@@ -6,12 +6,34 @@ A small 3D town at the top of Today. Each of nine structures stands for a group 
 
 1. **Picture**: 45% of the screen height, between 240 and 440px, with "3D" and "2D plan" on the left, "Hide the town" on the right, and zoom buttons in the bottom right corner.
 2. **Markers**: one 44px button for each structure. Amber with the number due, white with a clock when problems missed today come back tomorrow, or white with a check when nothing is due. The name shows on hover and focus.
-3. **Panel**: opens over the bottom of the picture for a structure with nothing due. Name, accuracy, and one secondary button to practise its weakest topic.
+3. **Panel**: opens over the bottom of the picture for a structure with nothing due. Name, accuracy, and one secondary button to practice its weakest topic.
 4. **Footer**: the full count, the stop number and time, and one primary button, "Start repeats" or "Continue repeats". With nothing due, the same two lines as the plain card and no button.
+
+## On a problem
+
+The structure's name and a few words on what the topic looks after there sit above the resident, such as "Seaside inn, Its timber posts and joists". The words are in `WORK` in `src/lib/town.ts`, one for each topic. A repeat set finishes one structure before the next, starting with the one with the most due.
 
 ## After an answer
 
 The problem screen shows the same town under the feedback, 200px high and zoomed to the problem's structure. The light and cracks change there, with a marker for right, guessed or missed and one line of words. The words stay when the picture cannot be drawn. It never appears in a mock exam, when the town is hidden, or for a topic a user wrote.
+
+## Residents
+
+Each structure has one named resident. Their lines live in `src/lib/residents.ts`, at least three for the dark and three for the light, plus a few for a miss, a right answer and a guess.
+
+- One resident speaks on Today: from the structure with the most repeats due, then the most missed today. With every light on they take turns by the day.
+- The same resident stands beside each problem from their structure, and says one line after the answer.
+- A 64px portrait sits beside the line. In the dark there is a candle and two eyes watching; in the light, a lamp and a cat asleep.
+- Small groups fan themselves, hold up a drawing of a light bulb or yawn. When their structure is fixed they dance for 3 seconds. Under reduced motion they stand still.
+- The device remembers the last line of each kind, so none shows twice in a row.
+- Tone: funny and soft. Residents are bored, dramatic or sleepy, never cross with the reviewer, and kinder after a miss. No line mentions failing, passing rates or letting anyone down.
+- Never in a mock exam, and never when the town is hidden.
+
+The set summary adds one line worked out from the saved answers, such as "The dam holds, and 4 homes have light again."
+
+## Notes
+
+When a day's repeats are all answered, the oldest note not shown yet appears under the town and stays for the rest of the day. With no note, the footer says "Every light is on. Nothing is due until tomorrow.", or that the last lights come on tomorrow. Notes are added in the Supabase dashboard only (see the project README).
 
 ## Rules
 

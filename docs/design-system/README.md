@@ -7,7 +7,7 @@ This system records the Daily Desk design: an app that opens on today's work and
 Files in this folder:
 
 - `README.md`: this guide.
-- `tokens.json`: every colour, type style, spacing step, radius, shadow, size and breakpoint, each with a usage note.
+- `tokens.json`: every color, type style, spacing step, radius, shadow, size and breakpoint, each with a usage note.
 - `components/`: one guide per component.
 - `prototype.html`: the working prototype. Open it in a browser to see the screens, the three layouts, the animations and the scratch pad.
 
@@ -18,12 +18,12 @@ Status: first version. There is a light theme only. The contrast figures were ca
 1. **One main action per screen.** Only one filled green control appears on a screen. Everything else is a plain row or a text button.
 2. **Say what the work is before asking for it.** The repeats card states how many problems, how long they take and how old they are.
 3. **Understanding before speed.** Solutions open one step at a time. A hint comes before a solution.
-4. **Never rely on colour alone.** Due, missed and correct states always carry an icon or a word.
-5. **Calm surfaces.** White cards on a pale background, soft shadows, and colour kept for meaning.
+4. **Never rely on color alone.** Due, missed and correct states always carry an icon or a word.
+5. **Calm surfaces.** White cards on a pale background, soft shadows, and color kept for meaning.
 
 ## Writing
 
-- Use plain words a reviewer would use: "repeats", "missed", "cleared", "practise", "hint".
+- Use plain words a reviewer would use: "repeats", "missed", "cleared", "practice", "hint".
 - Use sentence case everywhere. No all-capital labels.
 - A button says what happens: "Start repeats", "Show next step", "Redo 3 due problems".
 - Feedback is short and tells the reviewer what happens next: "Correct. It comes back in 7 days." and "Not yet. It comes back tomorrow."
@@ -31,7 +31,7 @@ Status: first version. There is a light theme only. The contrast figures were ca
 - Write numbers as digits and keep the unit beside them: "8 minutes", "40 m", "48%".
 - Empty screens say what will appear and how to start, for example "No mistakes yet. Problems you miss will collect here."
 
-## Colour
+## Color
 
 | Role | Token | Rule |
 |---|---|---|
@@ -152,5 +152,5 @@ Patterns in the prototype not yet written up as components: list row, progress r
 - Text contrast is at least 4.5 to 1 for the pairs listed above.
 - Every control has a visible focus ring: 2px `green`, 2px offset.
 - Tap targets are at least 44px.
-- State is never shown by colour alone.
+- State is never shown by color alone.
 - The scratch pad works with touch, stylus and mouse. It is an aid, not a required step, so a reviewer who cannot draw can still answer.

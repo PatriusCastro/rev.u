@@ -6,7 +6,9 @@ import { session } from '@/lib/supabase';
 import { inline } from '@/lib/math';
 import { daysBetween, dayOf } from '@/lib/schedule';
 import { problemTitle, townState } from '@/lib/data';
+import { setLine } from '@/lib/residents';
 import { outcomes } from '@/lib/town';
+import { homes } from '@/lib/town-mesh';
 import { Problem } from '@/components/problem';
 import { AreaIcon, ic } from '@/components/ui';
 
@@ -36,9 +38,10 @@ export default async function Attempt({ params, searchParams }: PageProps<'/atte
   const index = mock && Number.isInteger(asked) && asked >= 0 && asked < ids.length ? asked : firstOpen === -1 && mock ? ids.length - 1 : firstOpen;
   const over = !!attempt.finished_at || expired || index === -1;
 
+  const withTown = !mock && (await cookies()).get('revu_town')?.value !== 'off';
+
   if (!over) {
     const currentId = ids[index];
-    const withTown = !mock && (await cookies()).get('revu_town')?.value !== 'off';
     const [{ data: q }, { data: rep }, town, progress] = await Promise.all([
       supabase.from('questions').select('id, topic_id, body, choices, hint, figure').eq('id', currentId).maybeSingle(),
       supabase.from('repeats').select('interval, cleared_at').eq('question_id', currentId).maybeSingle(),
@@ -65,13 +68,18 @@ export default async function Attempt({ params, searchParams }: PageProps<'/atte
   if (mock && !attempt.finished_at) await supabase.rpc('finish_attempt', { p_attempt: attempt.id });
 
   // Set summary: what moved forward and what comes back.
-  const [{ data: reps }, { data: qs }] = await Promise.all([
+  const [{ data: reps }, { data: qs }, town] = await Promise.all([
     supabase.from('repeats').select('question_id, due, cleared_at').in('question_id', ids),
     supabase.from('questions').select('id, title, topic_id, topics(name)').in('id', ids),
+    withTown ? townState(supabase) : null,
   ]);
   const repOf = new Map((reps ?? []).map((r) => [r.question_id, r]));
   const qOf = new Map((qs ?? []).map((q) => [q.id, q]));
   const right = ids.filter((x) => answered.get(x)?.correct).length;
+  // Only for a set answered today: the town has moved on from older ones.
+  const worked = (qs ?? []).filter((q) => answered.has(q.id)).map((q) => ({ id: q.id, topic: q.topic_id }));
+  const inTown = new Set(town?.answers.map((a) => a.id));
+  const line = town && worked.every((q) => inTown.has(q.id)) ? setLine(worked, attempt.mode === 'repeat', town.repeats, town.answers, homes()) : null;
   const score = Math.round((100 * right) / ids.length);
   const today = dayOf();
   const next = (qid: string) => {
@@ -95,6 +103,7 @@ export default async function Attempt({ params, searchParams }: PageProps<'/atte
             : right === ids.length
             ? (answers ?? []).some((a) => a.guessed) ? 'Every one right. The ones you guessed are in your notebook to try again.' : 'Every one right. Nothing new goes into your notebook.' : 'The ones you missed are in your notebook and come back tomorrow.'}
         </span>
+        {line && <span className="sub townline">{line}</span>}
       </div></div>
       <div className="scroll"><div className="narrow">
         <div className="card rows">

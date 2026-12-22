@@ -4,8 +4,9 @@ import { addDays, daysBetween, dayOf } from '../src/lib/schedule.ts';
 import { rankTopics, dailyTarget, finalSweep, streak, weekDays } from '../src/lib/plan.ts';
 import { parseProblem } from '../src/lib/content.ts';
 import { inline, rich } from '../src/lib/math.ts';
-import { STRUCTURES, outcomes, townLight } from '../src/lib/town.ts';
-import { VERTEX, structure, world } from '../src/lib/town-mesh.ts';
+import { STRUCTURES, WORK, inTownOrder, outcomes, townLight } from '../src/lib/town.ts';
+import { AFTER, RESIDENTS, setLine, speaker } from '../src/lib/residents.ts';
+import { VERTEX, homes, people, structure, world } from '../src/lib/town-mesh.ts';
 import { readFileSync, readdirSync } from 'node:fs';
 
 test('day arithmetic', () => {
@@ -77,6 +78,8 @@ test('town: every built-in topic belongs to one structure, in its own subject', 
   const dir = new URL('../content/lessons/', import.meta.url);
   const topics = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\\/g, '/').slice(0, -3)).sort();
   assert.deepEqual(STRUCTURES.flatMap((s) => s.topics as readonly string[]).sort(), topics);
+  assert.deepEqual(Object.keys(WORK).sort(), topics);
+  for (const w of Object.values(WORK)) assert.ok(w.length <= 42 && !w.includes('\u2014'), w);
   for (const s of STRUCTURES) for (const t of s.topics) assert.match(readFileSync(new URL(t + '.md', dir), 'utf8'), new RegExp(`^subject: ${s.subject}\\s`), t);
 });
 
@@ -113,4 +116,45 @@ test('town shapes are whole triangles with real numbers', () => {
   const ok = (v: number[]) => v.length > 0 && v.length % (3 * VERTEX) === 0 && v.every(Number.isFinite);
   assert.ok(ok(world()));
   for (const s of STRUCTURES) for (const d of [0, .3, 1]) for (const seen of [0, .6, 1]) assert.ok(ok(structure(s.id, d, 1, seen)), `${s.id} at ${d}`);
+  for (const d of [0, 1]) for (const s of [undefined, ...STRUCTURES]) {
+    const all = Object.fromEntries(STRUCTURES.map((x) => [x.id, d])) as Parameters<typeof people>[0];
+    assert.ok(ok(people(all, s ? { [s.id]: 1 } : {}, 2, s?.id)));
+  }
+});
+
+test('residents: enough lines, none twice, none out of tone', () => {
+  const lines = [...Object.values(RESIDENTS).flatMap((r) => [r.dark, r.lit]), ...Object.values(AFTER)];
+  assert.equal(Object.keys(RESIDENTS).length, STRUCTURES.length);
+  for (const l of lines) assert.ok(l.length >= 3, 'at least three a state');
+  const all = lines.flat();
+  assert.equal(new Set(all).size, all.length, 'a line used in two places could show twice in a row');
+  for (const l of all) assert.doesNotMatch(l, /fail|pass(ing|ed)? rate|passing|disappoint|let (us|me|them) down|ashamed|angry|lazy|hurry|wrong|\u2014/i, l);
+});
+
+test('residents: the structure with the most repeats due speaks, then turns by day', () => {
+  const s = (id: string, due: number, missed: number, power: number) => ({ id, due, missed, fixed: 0, power });
+  assert.equal(speaker([s('a', 1, 4, 0), s('b', 3, 0, 0), s('c', 0, 0, 1)], 0).id, 'b');
+  assert.equal(speaker([s('a', 0, 0, 1), s('b', 0, 2, 0)], 0).id, 'b');
+  assert.deepEqual([0, 1, 2].map((d) => speaker([s('a', 0, 0, 1), s('b', 0, 0, 1)], d).id), ['a', 'b', 'a']);
+});
+
+test('set summary line comes from the real state', () => {
+  const dam = 'hydraulics/dams-hydrology', wood = 'structural/timber', n = homes();
+  assert.equal(Object.values(n).reduce((a, b) => a + b, 0), 19);
+  const q = (id: string, topic = dam) => ({ id, topic }), did = (result: 'right' | 'miss' | 'guess', ...x: { id: string; topic: string }[]) => x.map((y) => ({ ...y, result }));
+  assert.equal(setLine([q('a')], true, [], did('right', q('a')), n), 'The dam holds, and 4 homes have light again.');
+  assert.equal(setLine([q('a'), q('w', wood)], true, [], did('right', q('a'), q('w', wood)), n), 'The inn and the dam hold, and 5 homes have light again.');
+  assert.equal(setLine([q('w', wood)], true, [], did('right', q('w', wood)), n), 'The inn holds, and 1 home has light again.');
+  assert.equal(setLine([q('a')], true, [q('b'), q('c')], did('right', q('a')), n), 'The dam is brighter. 2 repeats there are still waiting.');
+  assert.equal(setLine([q('a')], true, [q('b')], did('miss', q('a')), n), 'The dam is resting. 1 repeat there is still waiting.');
+  assert.equal(setLine([q('a')], true, [], did('miss', q('a')), n), 'The dam is resting. Its 4 homes have candles until tomorrow.');
+  assert.equal(setLine([q('a')], false, [], did('right', q('a')), n), 'The dam holds, and 4 homes are still lit.');
+  assert.equal(setLine([q('x', 'u/mine')], true, [], [], n), null);
+});
+
+test('a repeat set stays at one structure before the next and loses nothing', () => {
+  const r = (id: string, topic: string) => ({ id, topic });
+  const due = [r('w1', 'structural/timber'), r('mine', 'user/own'), r('d1', 'hydraulics/dams-hydrology'), r('w2', 'structural/statics-mechanics'), r('d2', 'hydraulics/hydrodynamics'), r('d3', 'hydraulics/dams-hydrology')];
+  assert.deepEqual(inTownOrder(due).map((x) => x.id), ['d1', 'd2', 'd3', 'w1', 'w2', 'mine']);
+  assert.deepEqual(inTownOrder([]), []);
 });
