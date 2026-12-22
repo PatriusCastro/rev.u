@@ -72,6 +72,10 @@ flowchart LR
 - Mock exam mistakes enter the notebook the same way.
 - A right answer marked "I am guessing" goes in at 1 day, or back to 1 day if it was due. It does not count as a miss, or as correct in topic accuracy. Before the due date it changes nothing. Mock exams and quizzes have no guess box.
 
+### Town
+
+- The town on Today shows the due repeats of each group of topics as one of nine structures. `src/lib/town.ts` holds the groups and the light rule: problems answered right today, over those plus the ones missed today and the repeats still due. Full light when nothing is due or missed. Practice, repeats and finished mock exams all count; a guess counts on neither side.
+
 ### Final sweep
 
 - From 21 days before the exam date, Today offers up to 10 cleared problems not answered in the last 14 days, longest unanswered first.

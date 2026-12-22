@@ -1,6 +1,6 @@
 # RepeatsCard
 
-The main card on Today. It tells the reviewer that repeats are due, what the work is, and starts the set.
+The main card on Today when the [Town](Town.md) is hidden, still loading or cannot be drawn. It tells the reviewer that repeats are due, what the work is, and starts the set.
 
 ## Anatomy
 

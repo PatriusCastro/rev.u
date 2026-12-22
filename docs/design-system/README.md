@@ -129,12 +129,18 @@ Easing for everything: `cubic-bezier(.2, .8, .2, 1)`.
 | Hint, feedback, solution steps | Fade in and rise | 250 to 300ms |
 | Scratch pad on a phone | Sheet slides up from the bottom | 320ms |
 
-Nothing loops, and nothing moves without a reason.
+Nothing loops, and nothing moves without a reason. The town on Today is the one exception: its cars, boats and leaking water keep moving. These limits hold it in place:
+
+- It draws at most 30 frames a second when nobody is touching it, and stops when it is off screen or the tab is hidden.
+- Under reduced motion it is a still picture, redrawn only when its state or the view changes.
+- It loads after the page is usable, and the plain [RepeatsCard](components/RepeatsCard.md) stands in whenever it cannot be drawn.
+- Nothing else in the product may use it as a reason to loop.
 
 ## Components
 
 - [Button](components/Button.md): primary, inverse, text.
-- [RepeatsCard](components/RepeatsCard.md): the main card on Today.
+- [Town](components/Town.md): the picture of due repeats at the top of Today.
+- [RepeatsCard](components/RepeatsCard.md): the plain card shown when the town is hidden or cannot be drawn.
 - [AnswerOption](components/AnswerOption.md): a multiple-choice answer with correct and wrong states.
 - [ScheduleTracker](components/ScheduleTracker.md): where a missed problem is in its 1, 3, 7 day schedule.
 - [NavBar](components/NavBar.md): the navigation in its three forms.

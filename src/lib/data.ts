@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { finalSweep, inSweep, type TopicStat } from './plan';
+import { finalSweep, inSweep, rankTopics, type TopicStat } from './plan';
+import { STRUCTURES, townLight, type Answered } from './town';
 import { dayOf, daysBetween } from './schedule';
 
 export type Topic = { id: string; subject_id: string; area: string; name: string; minutes: number; sort: number };
@@ -21,6 +22,32 @@ export async function topicStats(supabase: SupabaseClient) {
   }]));
   return { topics: (topics ?? []) as Topic[], subjects: (subjects ?? []) as Subject[], stats };
 }
+
+/** What lights the town: repeats due now and today's answers. A mock exam counts once it is finished, so an open one gives nothing away. */
+export async function townState(supabase: SupabaseClient) {
+  const [{ data: due }, { data: today }] = await Promise.all([
+    supabase.from('repeats').select('question_id, questions!inner(topic_id)').is('cleared_at', null).lte('due', dayOf()),
+    supabase.from('answers').select('question_id, correct, guessed, questions!inner(topic_id), attempts!inner(mode, finished_at)').gte('created_at', `${dayOf()}T00:00:00+08:00`).order('created_at'),
+  ]);
+  const item = (r: { question_id: string; questions: unknown }) => ({ id: r.question_id, topic: (r.questions as { topic_id: string }).topic_id });
+  const shown = (today ?? []).filter((x) => { const set = x.attempts as unknown as { mode: string; finished_at: string | null }; return set.mode !== 'mock' || set.finished_at; });
+  return { repeats: (due ?? []).map(item), answers: shown.map((x) => ({ ...item(x), result: x.guessed ? 'guess' : x.correct ? 'right' : 'miss' }) as Answered) };
+}
+
+/** Each structure in the town: its light, the reviewer's accuracy there and its weakest topic. */
+export function townStructures({ repeats, answers }: Awaited<ReturnType<typeof townState>>, { topics, stats }: Awaited<ReturnType<typeof topicStats>>) {
+  const light = townLight(repeats, answers);
+  return STRUCTURES.map((s) => {
+    const own = s.topics.flatMap((t) => stats.get(t) ?? []);
+    const weakest = topics.find((t) => t.id === rankTopics(own.filter((t) => t.total > 0))[0]?.id);
+    return {
+      id: s.id, name: s.name, ...light[s.id],
+      answered: own.reduce((n, t) => n + t.answered, 0), correct: own.reduce((n, t) => n + t.correct, 0),
+      practise: weakest ? { id: weakest.id, name: weakest.name } : null,
+    };
+  });
+}
+export type Structure = ReturnType<typeof townStructures>[number];
 
 /** Problem ids for the final sweep, empty until the last weeks before the exam. */
 export async function sweepIds(supabase: SupabaseClient, examDate: string): Promise<string[]> {

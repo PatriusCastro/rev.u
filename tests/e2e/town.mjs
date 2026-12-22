@@ -1,0 +1,246 @@
+// The town on Today, against a running app and local Supabase: counts, light, touch, keyboard, reduced motion, no WebGL.
+// Usage: node tests/e2e/town.mjs. Parts run side by side, each with its own user. Same settings as uat.mjs.
+import { chromium } from 'playwright-core';
+import { mkdirSync, readFileSync } from 'node:fs';
+const BASE = process.env.BASE ?? 'http://localhost:3000';
+const env = Object.fromEntries(readFileSync('.env.local', 'utf8').replace(/\r/g, '').trim().split('\n').map((l) => l.split(/=(.*)/s).slice(0, 2)));
+const API = env.NEXT_PUBLIC_SUPABASE_URL, SR = env.SUPABASE_SERVICE_ROLE_KEY;
+const H = { apikey: SR, Authorization: `Bearer ${SR}`, 'Content-Type': 'application/json', Prefer: 'return=representation' };
+const rest = async (path, method = 'GET', body) => { const r = await fetch(`${API}/rest/v1/${path}`, { method, headers: H, body: body && JSON.stringify(body) }), j = await r.json(); if (!r.ok) throw new Error(path + ' ' + JSON.stringify(j)); return j; };
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date());
+const shots = import.meta.dirname + '/out/'; mkdirSync(shots, { recursive: true });
+const results = [];
+const check = (name, ok, extra = '') => results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}${extra !== '' ? `  (${extra})` : ''}`);
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+const questions = await rest('questions?select=id,answer,topic_id&owner_id=is.null&order=id');
+
+/** A new reviewer with repeats due: { topic: how many }. Counts every draw call the page makes. */
+async function reviewer(tag, due = {}, options = {}, setup = () => {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...options });
+  await ctx.addInitScript(() => {
+    window.frames30 = 0;
+    const use = WebGL2RenderingContext.prototype.clearColor; // called once for each frame drawn
+    WebGL2RenderingContext.prototype.clearColor = function (...a) { window.frames30++; window.townGl = this; return use.apply(this, a); };
+  });
+  await ctx.addInitScript(setup);
+  const page = await ctx.newPage(); page.setDefaultTimeout(10000);
+  page.errors = []; page.on('pageerror', (e) => page.errors.push(String(e)));
+  const email = `town-${tag}-${Date.now()}@revu.test`;
+  await page.goto(BASE + '/login?mode=signup'); await page.fill('input[name=email]', email); await page.fill('input[name=password]', 'town-pass-12');
+  await page.click('button:has-text("Create account")'); await page.waitForURL('**/setup');
+  await page.fill('input[name=exam_date]', '2027-03-01'); await page.click('text=Save exam date'); await page.waitForURL(BASE + '/');
+  page.uid = (await (await fetch(`${API}/auth/v1/admin/users?per_page=1000`, { headers: H })).json()).users.find((u) => u.email === email).id;
+  const rows = Object.entries(due).flatMap(([t, n]) => questions.filter((q) => q.topic_id === t).slice(0, n));
+  if (rows.length) await rest('repeats', 'POST', rows.map((q) => ({ user_id: page.uid, question_id: q.id, interval: 1, due: today, misses: 1 })));
+  page.home = async () => { await page.goto(BASE + '/'); await page.waitForSelector('.town canvas'); };
+  page.frames30 = async (ms) => { const a = await page.evaluate(() => window.frames30); await page.waitForTimeout(ms); return await page.evaluate(() => window.frames30) - a; };
+  page.labels = () => page.locator('.towntags button').evaluateAll((all) => all.map((b) => b.getAttribute('aria-label')));
+  return page;
+}
+const DUE = { 'hydraulics/dams-hydrology': 3, 'structural/analysis': 2, 'structural/timber': 1 };
+const sum = (labels) => labels.reduce((n, l) => n + Number(l.match(/(\d+) repeats? due/)?.[1] ?? 0), 0);
+const place = (page, name) => page.locator(`.towntags button[aria-label^="${name}"]`).evaluate((b) => b.style.transform);
+const answer = async (page, right, guess = false) => {
+  const id = await page.evaluate(() => location.pathname.split('/')[2]);
+  const [a] = await rest(`attempts?select=question_ids,answers(question_id)&id=eq.${id}`);
+  const q = questions.find((x) => x.id === a.question_ids.find((i) => !a.answers.some((y) => y.question_id === i)));
+  if (guess) await page.click('label.check:has-text("I am guessing")');
+  await page.click(`.opts button:has(i:text-is("${right ? q.answer : 'ABCD'.replace(q.answer, '')[0]}"))`); await page.waitForSelector('.fb');
+  return a.question_ids;
+};
+
+const PARTS = {
+  async 'counts and light'() {
+    const page = await reviewer('light', DUE);
+    // A topic this user wrote has no structure. Its repeat still counts and still opens from Start repeats.
+    const topic = `u/town${Date.now()}`, [sample] = await rest('questions?select=*&limit=1'), [area] = await rest('topics?select=*&limit=1');
+    await rest('topics', 'POST', { ...area, id: topic, name: 'My own topic', owner_id: page.uid });
+    await rest('questions', 'POST', { ...sample, id: topic + '-q', topic_id: topic, owner_id: page.uid });
+    await rest('repeats', 'POST', { user_id: page.uid, question_id: topic + '-q', interval: 1, due: today, misses: 1 });
+    await page.goto(BASE + '/notebook?tab=today'); const notebook = await page.locator('.rows .item').count();
+    await page.home();
+    const labels = await page.labels(), title = await page.textContent('.townfoot .big');
+    check('nine structures, each a button with its state in words', labels.length === 9 && labels.every((l) => /, (\d+ repeats? due|nothing due)$/.test(l)));
+    check('count matches the notebook', notebook === 7 && title === '7 repeats due', `notebook ${notebook}, town "${title}"`);
+    check('structures hold every repeat but the one with no structure', sum(labels) === 6, sum(labels));
+    check('one filled green control', await page.locator('.btn.pri:visible, .hero:visible').count() === 1);
+    for (const [w, h] of [[360, 740], [768, 1024], [1280, 800]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(250);
+      const m = await page.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect(), s = document.querySelector('.scroll');
+        const nav = [...document.querySelectorAll('nav')].map((n) => n.getBoundingClientRect()).filter((r) => r.width > r.height && r.height)[0];
+        return { wide: document.documentElement.scrollWidth > innerWidth || s.scrollWidth > s.clientWidth, share: box('.townpic').height / innerHeight, button: box('.townfoot .btn').bottom, floor: nav && nav.top > innerHeight / 2 ? nav.top : innerHeight };
+      });
+      check(`${w}px: no sideways scroll, main button in view`, !m.wide && m.button <= m.floor, `button ends at ${Math.round(m.button)}, visible to ${Math.round(m.floor)}`);
+      if (w === 360) check('360px: the picture is about 45% of the screen', m.share > .4 && m.share <= .46, m.share.toFixed(2));
+      const tags = await page.locator('.towntags button').evaluateAll((all) => all.map((b) => b.getBoundingClientRect()).map((r) => [r.x, r.y, r.width, r.height]));
+      const near = Math.min(...tags.flatMap((a, i) => tags.slice(0, i).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1]))));
+      check(`${w}px: 44px tap areas that do not cover each other`, tags.every((t) => t[2] > 43.9 && t[3] > 43.9) && near >= 40, `smallest ${Math.min(...tags.map((t) => Math.min(t[2], t[3]))).toFixed(3)}px, closest centres ${Math.round(near)}px`);
+      await page.screenshot({ path: `${shots}town-${w}.png` });
+    }
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
+    const axe = await page.evaluate(async () => (await window.axe.run('.town', { resultTypes: ['violations'] })).violations.map((v) => `${v.id}: ${v.nodes[0].target}`));
+    check('axe finds nothing in the town', axe.length === 0, axe.join('; '));
+    // Tapping the dam starts only the dam. Right, guessed and missed answers then change its light by the rule.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.click('.towntags button[aria-label^="Gravity dam"]'); await page.waitForURL('**/attempt/**');
+    const set = await answer(page, true);
+    check('a structure starts only its own repeats', set.length === 3 && set.every((id) => questions.find((q) => q.id === id)?.topic_id.startsWith('hydraulics/')), set.length);
+    await page.home();
+    check('a repeat answered right leaves the structure', (await page.labels()).includes('Gravity dam, 2 repeats due'));
+    check('the started set can be continued', await page.isVisible('.townfoot >> text=2 left in the set you started.') && await page.isVisible('text=Continue repeats'));
+    await page.click('text=Continue repeats'); await page.waitForURL('**/attempt/**'); await answer(page, true, true); await page.home();
+    check('a guessed repeat is not due today', (await page.labels()).includes('Gravity dam, 1 repeat due'));
+    await page.click('text=Continue repeats'); await page.waitForURL('**/attempt/**'); await answer(page, true); await page.home();
+    check('structure with everything answered reads as sound', (await page.labels()).includes('Gravity dam, nothing due'));
+    await page.click('.towntags button[aria-label^="Gravity dam"]');
+    const info = await page.textContent('.towninfo');
+    check('a guess is not counted as fixed', info.includes('2 right today'), info);
+    await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**');
+    const [a] = await rest(`attempts?select=question_ids&id=eq.${page.url().split('/')[4].split('?')[0]}`);
+    check('Start repeats still includes the topic the user wrote', a.question_ids.includes(topic + '-q') && a.question_ids.length === 4, a.question_ids.length);
+    check('no page errors', page.errors.length === 0, page.errors.join('; '));
+  },
+  async 'missed repeats'() {
+    const page = await reviewer('miss', { 'structural/timber': 2 }); await page.home();
+    await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**'); await answer(page, false); await page.home();
+    await page.click('text=Continue repeats'); await page.waitForURL('**/attempt/**'); await answer(page, false); await page.home();
+    check('missing everything does not light the structure', (await page.labels()).includes('Seaside inn, 2 back tomorrow') && await page.isVisible('.townfoot >> text=No repeats due today'), (await page.labels())[2]);
+    await page.click('.towntags button[aria-label^="Seaside inn"]'); await page.waitForTimeout(400);
+    check('and says when it comes back', (await page.textContent('.towninfo')).includes('2 back tomorrow, and the light with them'), await page.textContent('.towninfo'));
+    await page.screenshot({ path: shots + 'town-missed.png' });
+  },
+  async 'every answer on the map'() {
+    const page = await reviewer('each'); await page.home();
+    await page.click('button:has-text("Start practice")'); await page.waitForURL('**/attempt/**');
+    const words = [];
+    for (const [i, [right, guess, kind]] of [[true, false, 'right'], [false, false, 'miss'], [true, true, 'guess'], [true, false, 'right']].entries()) {
+      await answer(page, right, guess); if (!i) await page.locator('.townans').evaluate((e) => new Promise((r) => { let y; const same = () => { const now = e.getBoundingClientRect().y; if (now === y) r(); else { y = now; setTimeout(same, 150); } }; same(); })); await page.waitForSelector('.townans canvas'); await page.waitForSelector(`.townans .mark.${kind}:visible`);
+      words.push(await page.textContent('.townans p')); await page.waitForTimeout(900); await page.screenshot({ path: `${shots}town-answer-${i + 1}-${kind}.png` });
+      if (!i) {
+        const [map, dock] = await Promise.all(['.townans', '.dock'].map((x) => page.locator(x).boundingBox()));
+        const moved = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.scrollTop && !e.matches('.scroll')).length);
+        check('only the problem scrolled', moved === 0, moved);
+        check('the map scrolls into view above the next button', map.height > 240 && map.y >= 60 && map.y + map.height <= dock.y + 17 && map.y + map.height <= (await page.locator('.fab').boundingBox()).y, `map ends at ${Math.round(map.y + map.height)}, button bar starts at ${Math.round(dock.y)}`);
+        check('one canvas, so contexts do not pile up', await page.locator('canvas:not(.padc canvas)').count() === 1);
+        await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
+        const axe = await page.evaluate(async () => (await window.axe.run('.townans', { resultTypes: ['violations'] })).violations.map((v) => v.id)); check('axe finds nothing in the answer map', axe.length === 0, axe.join());
+      }
+      await page.click('.next'); await page.waitForSelector('.townans', { state: 'detached' });
+    }
+    check('right, missed and guessed practice answers each show on the map', /Every light is on\. 1 right today/.test(words[0]) && /stay low until tomorrow\. 1 right today, 1 back tomorrow/.test(words[1]) && /counts neither way/.test(words[2]) && /More of its lights are on\. 2 right today, 1 back tomorrow/.test(words[3]), words.join(' | '));
+    await page.home();
+    const name = words[0].split(/Every|More|Its/)[0];
+    check('Today agrees with the last answer', (await page.labels()).includes(`${name}, 1 back tomorrow`), name);
+    check('no page errors', page.errors.length === 0, page.errors.join('; '));
+  },
+  async 'mock exam'() {
+    const page = await reviewer('mock'); await page.home();
+    await page.goto(BASE + '/subjects/math'); await page.click('text=Take a mock exam'); await page.waitForURL('**/attempt/**');
+    await page.click('.opts button >> nth=0'); await page.click('button:has-text("Save and next")'); await page.waitForSelector('h1:has-text("Mock exam 2 of")');
+    check('a mock exam shows no map', await page.locator('.townans').count() === 0);
+    await page.home(); check('an open mock changes nothing in the town', (await page.labels()).every((l) => l.endsWith('nothing due')));
+  },
+  async 'zoom buttons'() {
+    const page = await reviewer('zoom', DUE); await page.home(); await page.waitForTimeout(400);
+    const gap = async () => { const at = async (n) => (await place(page, n)).match(/-?[\d.]+/g).map(Number); const [a, b] = [await at('School'), await at('Retaining wall')]; return Math.hypot(a[0] - b[0], a[1] - b[1]); };
+    const near = await gap(); await page.click('button[aria-label="Zoom in"]'); await page.waitForTimeout(900); const far = await gap();
+    await page.screenshot({ path: shots + 'town-zoom.png' });
+    await page.click('button[aria-label="Zoom out"]'); await page.waitForTimeout(900); const back = await gap();
+    check('zoom in and out buttons work', far > near * 1.2 && Math.abs(back - near) < 3, [near, far, back].map(Math.round).join(', '));
+    const box = await page.locator('button[aria-label="Zoom in"]').boundingBox(); check('zoom buttons are 44px', box.width >= 44 && box.height >= 44);
+  },
+  async keyboard() {
+    const page = await reviewer('keys', DUE); await page.home();
+    await page.focus('.townpic'); const before = await place(page, 'Highway curve');
+    await page.keyboard.press('ArrowRight'); await page.waitForTimeout(700);
+    check('arrow keys turn the town', await place(page, 'Highway curve') !== before);
+    const names = [];
+    for (let i = 0; i < 9; i++) { await page.keyboard.press('Tab'); names.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label'))); }
+    check('Tab reaches all nine structures', new Set(names).size === 9 && names.every((n) => /due$/.test(n)));
+    await page.focus('.towntags button[aria-label^="School"]'); await page.keyboard.press('Enter');
+    check('Enter on a sound structure shows its name, accuracy and practice', /School.*Not started yet.*Practise /.test(await page.textContent('.towninfo')), await page.textContent('.towninfo'));
+    await page.screenshot({ path: shots + 'town-info.png' });
+    await page.keyboard.press('Escape'); check('Escape closes it', await page.locator('.towninfo:not(:empty)').count() === 0);
+    await page.keyboard.press('Enter'); await page.click('.towninfo .btn'); await page.waitForURL('**/attempt/**');
+    check('practice starts from the structure', await page.locator('.opts button').count() > 0);
+    await page.home(); await page.focus('.towntags button[aria-label^="Steel bridge"]'); await page.keyboard.press('Enter'); await page.waitForURL('**/attempt/**');
+    check('Enter on a due structure starts its repeats', true);
+  },
+  async touch() {
+    const page = await reviewer('touch', DUE, { hasTouch: true, isMobile: true, viewport: { width: 360, height: 640 } }); await page.home();
+    const cdp = await page.context().newCDPSession(page), b = await page.locator('.townpic').boundingBox();
+    const x = b.x + 150, y = b.y + b.height - 30, top = () => page.evaluate(() => document.querySelector('.scroll').scrollTop);
+    const drag = async (from, to) => { // each is a list of fingers
+      const at = (t) => from.map((p, i) => ({ x: p[0] + (to[i][0] - p[0]) * t, y: p[1] + (to[i][1] - p[1]) * t, id: i }));
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+      for (let i = 1; i <= 10; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / 10) }); await page.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(700);
+    };
+    const start = await place(page, 'Highway curve');
+    await drag([[x, y]], [[x + 90, y]]);
+    const turned = await place(page, 'Highway curve');
+    check('a sideways drag turns the town and does not scroll', turned !== start && await top() === 0);
+    const spread = () => page.locator('.towntags button').evaluateAll((all) => { const r = all.map((e) => e.getBoundingClientRect().x); return Math.max(...r) - Math.min(...r); });
+    const narrow = await place(page, 'Crossing');
+    await drag([[x - 20, y - 60], [x + 20, y - 60]], [[x - 70, y - 60], [x + 70, y - 60]]);
+    check('a pinch zooms the town', await place(page, 'Crossing') !== narrow, `tags now span ${Math.round(await spread())}px`);
+    await page.screenshot({ path: shots + 'town-pinch.png' });
+    await drag([[x, y]], [[x, y - 160]]);
+    check('a vertical swipe over the town scrolls the page', await top() > 60, `${Math.round(await top())}px`);
+    check('no structure was opened by a drag', page.url() === BASE + '/');
+  },
+  async 'reduced motion'() {
+    const page = await reviewer('still', DUE, { reducedMotion: 'reduce' }); await page.home(); await page.waitForTimeout(500);
+    check('reduced motion: nothing is drawn while idle', await page.frames30(1200) === 0);
+    const before = await place(page, 'Gravity dam'); await page.click('text=2D plan'); await page.waitForTimeout(200);
+    check('reduced motion: a change redraws at once, then stops', await place(page, 'Gravity dam') !== before && await page.frames30(600) === 0);
+  },
+  async 'no WebGL'() {
+    const page = await reviewer('plain', DUE, {}, () => { const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (type, ...a) { return type === 'webgl2' ? null : get.call(this, type, ...a); }; });
+    await page.goto(BASE + '/'); await page.waitForTimeout(1200);
+    check('no WebGL 2: the plain card stays', await page.isVisible('.hero') && await page.locator('.town').count() === 0);
+    await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**'); await answer(page, true);
+    check('no WebGL 2: repeats still start, and the outcome is told in words', /More of its lights are on|Every light is on/.test(await page.textContent('.townans')) && await page.locator('.townans .townpic').count() === 0);
+  },
+  async 'context lost and drawing limits'() {
+    const page = await reviewer('limits', DUE); await page.home(); await page.waitForTimeout(1500);
+    const idle = await page.frames30(2000);
+    check('idle drawing is 30 frames a second or less', idle > 5 && idle <= 62, `${idle / 2} a second`);
+    await page.setViewportSize({ width: 390, height: 500 });
+    await page.evaluate(() => { const s = document.querySelector('.scroll'); s.scrollTop = s.scrollHeight; }); await page.waitForTimeout(300);
+    const out = await page.locator('.townpic').evaluate((e) => e.getBoundingClientRect().bottom <= document.querySelector('.scroll').getBoundingClientRect().top);
+    check('off screen: drawing stops', out && await page.frames30(800) === 0, out ? '' : 'the town was still on screen');
+    await page.evaluate(() => { document.querySelector('.scroll').scrollTop = 0; }); await page.waitForTimeout(300);
+    check('back on screen: drawing resumes', await page.frames30(500) > 0);
+    // Headless Chrome never hides a tab, so report it hidden the way the browser would.
+    await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await page.waitForTimeout(200);
+    check('hidden tab: drawing stops', await page.frames30(800) === 0);
+    await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }); await page.waitForTimeout(200);
+    await page.evaluate(() => window.townGl.getExtension('WEBGL_lose_context').loseContext()); await page.waitForSelector('.hero');
+    check('context lost: the plain card comes back', await page.locator('.town').count() === 0 && await page.isVisible('text=Start repeats'));
+    await page.home(); await page.click('nav a:has-text("Notebook")'); await page.waitForURL('**/notebook**'); await page.waitForTimeout(300);
+    check('leaving Today: drawing stops and the context is freed', await page.frames30(600) === 0 && await page.evaluate(() => window.townGl.isContextLost()));
+    check('no page errors', page.errors.length === 0, page.errors.join('; '));
+  },
+  async 'hide and show'() {
+    const page = await reviewer('hide', DUE); await page.home();
+    await page.click('text=Hide the town'); await page.waitForSelector('text=Show the town');
+    check('Hide the town brings back the plain card', await page.isVisible('.hero') && await page.locator('.town').count() === 0);
+    const html = await (await page.context().request.get(BASE + '/')).text();
+    check('the server already sends the plain card, so nothing flickers', html.includes('Show the town') && !/class="townwait"/.test(html));
+    await page.screenshot({ path: shots + 'town-hidden.png' });
+    await page.click('text=Show the town'); await page.waitForSelector('.town canvas'); check('Show the town brings it back', true);
+    const fresh = await reviewer('fresh'); await fresh.home();
+    check('a new reviewer sees every structure sound', (await fresh.labels()).every((l) => l.endsWith('nothing due')) && await fresh.isVisible('.townfoot >> text=No repeats due today'));
+    check('and still one filled green control', await fresh.locator('.btn.pri:visible').count() === 1);
+  },
+};
+// Five at a time: each part draws WebGL in software, and more than that can starve the server.
+const queue = Object.entries(PARTS);
+await Promise.all(Array.from({ length: 5 }, async () => {
+  for (let next; (next = queue.shift());) await next[1]().catch((e) => check(next[0], false, String(e.message).split('\n')[0]));
+}));
+console.log(results.join('\n'));
+await browser.close();
+if (results.some((r) => r.startsWith('FAIL'))) process.exitCode = 1;

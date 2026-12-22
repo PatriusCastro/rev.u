@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, BookOpen, ChevronLeft, CircleCheck, CircleX, Clock, Flag, Lightbulb, Repeat } from 'lucide-react';
 import { submitAnswer, finishAttempt, type AnswerResult } from '@/app/actions';
 import { ScratchPad } from './scratch-pad';
+import { TownAnswer, type TownOutcome } from './town-answer';
 import { ScheduleTracker, ic } from './ui';
 
 export type ProblemProps = {
@@ -15,6 +16,8 @@ export type ProblemProps = {
   saved?: string | null; answered?: boolean[];
   /** A quiz's title, shown in place of the mode name. */
   label?: string;
+  /** What each result would do to this problem's structure. Null in a mock, or when the town is hidden. */
+  town?: TownOutcome | null;
 };
 
 const MODE_LABEL = { practice: 'Practice', repeat: 'Repeat', mock: 'Mock exam' };
@@ -108,6 +111,7 @@ export function Problem(p: ProblemProps) {
               {result.correct ? <CircleCheck {...ic} /> : picked ? <CircleX {...ic} /> : <BookOpen {...ic} />}<span>{result.message}</span>
             </div>
           )}
+          {p.town && !mock && <TownAnswer town={p.town} result={!result ? null : !result.correct ? 'miss' : guess ? 'guess' : 'right'} />}
           {!mock && <ScheduleTracker stage={result ? result.stage : p.stage} />}
           {result && (
             <div className="grp">
