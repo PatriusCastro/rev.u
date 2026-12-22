@@ -82,13 +82,16 @@ export default async function Attempt({ params, searchParams }: PageProps<'/atte
   const line = town && worked.every((q) => inTown.has(q.id)) ? setLine(worked, attempt.mode === 'repeat', town.repeats, town.answers, homes()) : null;
   const score = Math.round((100 * right) / ids.length);
   const today = dayOf();
+  // What needs another look comes first: missed, then guessed or skipped, then the rest.
+  const rank = (qid: string) => { const a = answered.get(qid); return !a ? 1 : !a.correct ? 0 : a.guessed ? 1 : 2; };
+  const order = [...ids].sort((a, b) => rank(a) - rank(b));
   const next = (qid: string) => {
     if (!answered.has(qid)) return 'Not answered';
     const r = repOf.get(qid);
     if (!r) return 'Correct';
     if (r.cleared_at) return 'Cleared';
     const d = daysBetween(today, r.due);
-    return d <= 0 ? 'Due today' : d === 1 ? 'Comes back tomorrow' : `Comes back in ${d} days`;
+    return d <= 0 ? 'Due today' : d === 1 ? 'Back tomorrow' : `Back in ${d} days`;
   };
 
   return (
@@ -107,7 +110,7 @@ export default async function Attempt({ params, searchParams }: PageProps<'/atte
       </div></div>
       <div className="scroll"><div className="narrow">
         <div className="card rows">
-          {ids.map((qid) => {
+          {order.map((qid) => {
             const a = answered.get(qid);
             const q = qOf.get(qid);
             const tone = !a ? undefined : a.correct ? 'var(--color-green)' : 'var(--color-red)';
@@ -123,7 +126,7 @@ export default async function Attempt({ params, searchParams }: PageProps<'/atte
             );
           })}
         </div>
-        <Link className="btn pri full" href="/">Back to Today<ArrowRight {...ic} className="mv" /></Link>
+        <div className="dock"><Link className="btn pri full" href="/">Back to Today<ArrowRight {...ic} className="mv" /></Link></div>
       </div></div>
     </main>
   );

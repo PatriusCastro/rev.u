@@ -115,13 +115,13 @@ const PARTS = {
     await page.click('button:has-text("Start practice")'); await page.waitForURL('**/attempt/**');
     const words = [];
     for (const [i, [right, guess, kind]] of [[true, false, 'right'], [false, false, 'miss'], [true, true, 'guess'], [true, false, 'right']].entries()) {
-      await answer(page, right, guess); if (!i) await page.locator('.townans').evaluate((e) => new Promise((r) => { let y; const same = () => { const now = e.getBoundingClientRect().y; if (now === y) r(); else { y = now; setTimeout(same, 150); } }; same(); })); await page.waitForSelector('.townans canvas'); await page.waitForSelector(`.townans .mark.${kind}:visible`);
+      await answer(page, right, guess); if (!i) await page.waitForTimeout(400); if (!i) await page.locator('.townans').evaluate((e) => new Promise((r) => { let y; const same = () => { const now = e.getBoundingClientRect().y; if (now === y) r(); else { y = now; setTimeout(same, 150); } }; same(); })); await page.waitForSelector('.townans canvas'); await page.waitForSelector(`.townans .mark.${kind}:visible`);
       words.push(await page.textContent('.townans p')); await page.waitForTimeout(900); await page.screenshot({ path: `${shots}town-answer-${i + 1}-${kind}.png` });
       if (!i) {
         const [map, dock] = await Promise.all(['.townans', '.dock'].map((x) => page.locator(x).boundingBox()));
         const moved = await page.evaluate(() => [...document.querySelectorAll('body *')].filter((e) => e.scrollTop && !e.matches('.scroll')).length);
         check('only the problem scrolled', moved === 0, moved);
-        check('the map scrolls into view above the next button', map.height > 240 && map.y >= 60 && map.y + map.height <= dock.y + 17 && map.y + map.height <= (await page.locator('.fab').boundingBox()).y, `map ends at ${Math.round(map.y + map.height)}, button bar starts at ${Math.round(dock.y)}`);
+        check('the map scrolls into view above the next button', map.height > 240 && map.y >= 60 && map.y + map.height <= dock.y + 17, `map ends at ${Math.round(map.y + map.height)}, button bar starts at ${Math.round(dock.y)}`);
         check('one canvas, so contexts do not pile up', await page.locator('canvas:not(.padc canvas)').count() === 1);
         await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
         const axe = await page.evaluate(async () => (await window.axe.run('.townans', { resultTypes: ['violations'] })).violations.map((v) => v.id)); check('axe finds nothing in the answer map', axe.length === 0, axe.join());
@@ -138,21 +138,21 @@ const PARTS = {
     const page = await reviewer('mock'); await page.home();
     await page.goto(BASE + '/subjects/math'); await page.click('text=Take a mock exam'); await page.waitForURL('**/attempt/**');
     await page.click('.opts button >> nth=0'); await page.click('button:has-text("Save and next")'); await page.waitForSelector('h1:has-text("Mock exam 2 of")');
-    check('a mock exam shows no map and no residents', await page.locator('.townans, .says').count() === 0);
+    check('a mock exam shows no map and no residents', await page.locator('.townans, .says, .reply').count() === 0);
     await page.home(); check('an open mock changes nothing in the town', (await page.labels()).every((l) => l.endsWith('nothing due')));
   },
   async 'residents and notes'() {
     const page = await reviewer('notes', { 'structural/timber': 2 }); await page.home();
     const said = async (at = '.says') => { await page.waitForFunction((q) => document.querySelector(q + ' q')?.textContent, at); return page.textContent(at + ' p'); };
     const first = await said(); await page.screenshot({ path: shots + 'res-today-dark.png' });
-    check('one resident on Today, from the structure with repeats due', await page.locator('.says').count() === 1 && first.startsWith('Tita Luz, innkeeper'), first);
-    await page.home(); const second = await said(); check('the next visit has another line', second !== first && second.startsWith('Tita Luz'), second);
+    check('one resident on Today, from the structure with repeats due', await page.locator('.says').count() === 1 && first.startsWith('Ate Grace, innkeeper'), first);
+    await page.home(); const second = await said(); check('the next visit has another line', second !== first && second.startsWith('Ate Grace'), second);
     await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**');
-    check('the resident is on the problem', (await said()).startsWith('Tita Luz'));
+    check('the resident is on the problem', (await said()).startsWith('Ate Grace'));
     check('the problem names its place and why it is there', await page.innerText('.place b') === 'Seaside inn' && await page.innerText('.place .sub') === 'Its timber posts and joists'); await page.screenshot({ path: shots + 'res-problem.png' });
-    await answer(page, true); const after = await said('.townans .says'); check('and has a line after the answer', after.startsWith('Tita Luz'), after);
+    await answer(page, true); const after = await said('.reply'); check('and thanks the engineer after the answer', after.includes('Engineer') && after.endsWith('Ate Grace, innkeeper'), after);
     await page.waitForTimeout(1300); await page.screenshot({ path: shots + 'res-answer.png' });
-    await page.click('.next'); await page.waitForSelector('.townans', { state: 'detached' }); await answer(page, true); const again = await said('.townans .says');
+    await page.click('.next'); await page.waitForSelector('.townans', { state: 'detached' }); await answer(page, true); const again = await said('.reply');
     check('two answers in a row get different lines', again !== after, again);
     await page.click('.next'); await page.waitForSelector('.townline');
     check('the summary counts homes from the real state', await page.textContent('.townline') === 'The inn holds, and 1 home has light again.', await page.textContent('.townline')); await page.screenshot({ path: shots + 'res-summary.png' });
@@ -168,6 +168,47 @@ const PARTS = {
     await other.click('text=Start repeats'); await other.waitForURL('**/attempt/**'); await answer(other, false); await other.click('.next'); await other.waitForSelector('.townline');
     check('a missed set is told kindly', await other.textContent('.townline') === 'The inn is resting. Its home has candles until tomorrow.', await other.textContent('.townline'));
     await other.home(); check('a note shows even when some were missed', await other.isVisible('.townnote'));
+  },
+  async 'the moment after an answer'() {
+    const page = await reviewer('moment', { 'structural/analysis': 3 }), ctx = page.context(), small = { width: 360, height: 640 };
+    await page.setViewportSize(small); await page.home();
+    await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**'); await page.waitForTimeout(500);
+    const ids = (await rest(`attempts?select=question_ids&id=eq.${page.url().split('/')[4].split('?')[0]}`))[0].question_ids;
+    const wrongKey = async () => { const [a] = await rest(`attempts?select=question_ids,answers(question_id)&id=eq.${page.url().split('/')[4].split('?')[0]}`), done = a.answers.map((x) => x.question_id); return 'ABCD'.replace(questions.find((q) => q.id === a.question_ids.find((x) => !done.includes(x))).answer, '')[0]; };
+    const title = await page.textContent('h1'), key = await wrongKey(), pick = `.opts button:has(i:text-is("${key}"))`;
+    await ctx.setOffline(true); await page.click(pick); await page.waitForSelector('.alert');
+    check('offline: the problem stays, and says the answer was not saved', await page.textContent('h1') === title && (await page.textContent('.alert')).includes('not saved') && await page.isEnabled(pick)); await page.screenshot({ path: shots + 'moment-offline.png' });
+    await ctx.setOffline(false); await page.click(pick); await page.waitForSelector('.reply'); await page.waitForTimeout(1400); await page.screenshot({ path: shots + 'moment-miss-360.png' });
+    check('back online: the same tap is saved', await page.locator('.alert').count() === 0);
+    const y = (s) => page.locator(s).first().evaluate((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }), dock = await y('.next');
+    const [say, step] = [await y('.reply'), await y('.steps li')];
+    check('a miss shows the reply and the first step without scrolling', say[0] >= 60 && step[1] <= dock[0], `reply ${say.map(Math.round)}, step ${step.map(Math.round)}, button ${Math.round(dock[0])}`);
+    check('after a miss the solution comes before the map', await page.evaluate(() => !!(document.querySelector('.steps').compareDocumentPosition(document.querySelector('.townans')) & 4)));
+    const covers = () => page.evaluate(() => { const f = document.querySelector('.fab').getBoundingClientRect(), bar = document.querySelector('.dock').getBoundingClientRect().top; return [...document.querySelectorAll('.scroll button')].filter((e) => { const r = e.getBoundingClientRect(); return (e.closest('.dock') || (r.top + r.bottom) / 2 < bar) && r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom; }).map((e) => e.innerText || e.getAttribute('aria-label')); });
+    const mid = await covers(); await page.evaluate(() => { document.querySelector('.scroll').scrollTop = 1e5; }); await page.waitForTimeout(300); const end = await covers();
+    check('the scratch pad button covers no button', !mid.length && !end.length, [...mid, ...end].join()); check('and still has its name', await page.getByRole('button', { name: 'Scratch pad', exact: true }).count() === 1);
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' }); const axe = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.map((v) => v.id)); check('axe finds nothing on the answered problem', axe.length === 0, axe.join());
+    await ctx.setOffline(true); await page.click('.next'); await page.waitForSelector('.dock .alert'); check('offline: Next problem stays and says why', await page.isVisible('.reply')); await ctx.setOffline(false);
+    // The answer reached the server but its reply was lost: trying again moves on instead of getting stuck.
+    await page.click('.next'); await page.waitForSelector('.reply', { state: 'detached' }); const second = await page.textContent('h1'), again = `.opts button:has(i:text-is("${await wrongKey()}"))`;
+    await page.route('**/attempt/**', async (r) => { if (r.request().method() !== 'POST') return r.continue(); await r.fetch(); await r.abort(); }); await page.click(again); await page.waitForSelector('.alert'); await page.unroute('**/attempt/**');
+    await page.click(again); await page.waitForFunction((t) => document.querySelector('h1').textContent !== t, second); check('a lost reply does not block the set', true);
+    const third = `.opts button:has(i:text-is("${questions.find((q) => q.id === ids[2]).answer}"))`; await page.waitForSelector('.opts button:not(:disabled)'); check('Show me how says it comes back', await page.isVisible('text=“Show me how” brings it back tomorrow.'));
+    await page.focus(third); await page.keyboard.press('Enter'); await page.waitForSelector('.reply'); check('keyboard: focus goes to the reply, not back to the page', await page.evaluate(() => document.activeElement.matches('.after')));
+    await page.click('.next'); await page.waitForSelector('.rows'); await page.waitForTimeout(400); const rows = await page.locator('.rows .stage').allInnerTexts();
+    check('the summary lists the missed ones first', rows.length === 3 && rows.slice(0, 2).every((r) => r.includes('tomorrow')) && rows[2].includes('3 days'), rows.join(' | ')); check('and Back to Today is in view', (await y('.dock .btn'))[1] <= 640); await page.screenshot({ path: shots + 'moment-summary.png' });
+    const slow = await ctx.newCDPSession(page); await page.home(); await slow.send('Network.enable'); await slow.send('Network.emulateNetworkConditions', { offline: false, latency: 1200, downloadThroughput: 1e5, uploadThroughput: 5e4 });
+    await page.click('nav a[href="/subjects"]'); await page.waitForTimeout(400); check('slow data: the tapped item lights up at once', new URL(page.url()).pathname === '/' && await page.evaluate(() => { const bg = (h) => getComputedStyle(document.querySelector('nav a[href="' + h + '"]:not(.brand)')).backgroundColor; return bg('/subjects') === 'rgb(227, 242, 236)' && bg('/') === 'rgba(0, 0, 0, 0)'; })); await page.screenshot({ path: shots + 'moment-loading.png' });
+    await page.waitForSelector('.subj'); const card = await page.locator('.subj', { hasText: 'Structural' }).innerText(); check('a subject ring counts topics started', /1\/7/.test(card) && /1 of 7 topics started, 33% right so far/.test(card), card.replace(/\n/g, ' ')); await page.screenshot({ path: shots + 'moment-subjects.png' });
+    check('no page errors', page.errors.length === 0, page.errors.join('; '));
+  },
+  async 'small phone: buttons in view'() {
+    const small = { width: 360, height: 640 };
+    const fresh = await reviewer('first', {}, { viewport: small }); await fresh.home(); await fresh.waitForTimeout(500);
+    const start = await fresh.locator('.townfoot button:has-text("Start practice")').boundingBox(), bar = await fresh.locator('nav.nav').boundingBox();
+    check('a first visit on a small phone shows Start practice', !!start && start.y + start.height <= bar.y, start && `ends at ${Math.round(start.y + start.height)}, bar at ${Math.round(bar.y)}`); check('and only once', await fresh.locator('button:has-text("Start practice")').count() === 1); await fresh.screenshot({ path: shots + 'moment-first-360.png' });
+    const many = await reviewer('many', { 'structural/analysis': 9 }, { viewport: small }); await many.goto(BASE + '/notebook'); await many.waitForTimeout(600); const redo = await many.locator('.dock .btn').boundingBox(), foot = await many.locator('nav.nav').boundingBox();
+    check('the notebook keeps its start button in view above the bar', redo.y + redo.height <= foot.y && redo.y > 0, Math.round(redo.y)); await many.screenshot({ path: shots + 'moment-notebook.png' });
   },
   async 'a set walks the town'() {
     const page = await reviewer('walk', { 'structural/timber': 1, 'hydraulics/dams-hydrology': 2, 'structural/analysis': 1, 'hydraulics/hydrodynamics': 1 }); await page.home();
@@ -197,7 +238,7 @@ const PARTS = {
     check('Enter on a sound structure shows its name, accuracy and practice', /School.*Not started yet.*Practice /.test(await page.textContent('.towninfo')), await page.textContent('.towninfo'));
     await page.screenshot({ path: shots + 'town-info.png' });
     await page.keyboard.press('Escape'); check('Escape closes it', await page.locator('.towninfo:not(:empty)').count() === 0);
-    await page.keyboard.press('Enter'); await page.click('.towninfo .btn'); await page.waitForURL('**/attempt/**');
+    await page.keyboard.press('Enter'); await page.click('.towninfo .btn'); await page.waitForURL('**/attempt/**'); await page.waitForSelector('.opts');
     check('practice starts from the structure', await page.locator('.opts button').count() > 0);
     await page.home(); await page.focus('.towntags button[aria-label^="Steel bridge"]'); await page.keyboard.press('Enter'); await page.waitForURL('**/attempt/**');
     check('Enter on a due structure starts its repeats', true);
@@ -272,7 +313,7 @@ const PARTS = {
   },
 };
 // Five at a time: each part draws WebGL in software, and more than that can starve the server.
-const queue = Object.entries(PARTS);
+const queue = Object.entries(PARTS).filter(([name]) => !process.argv[2] || name.includes(process.argv[2])); // node tests/e2e/town.mjs keyboard
 await Promise.all(Array.from({ length: 5 }, async () => {
   for (let next; (next = queue.shift());) await next[1]().catch((e) => check(next[0], false, String(e.message).split('\n')[0]));
 }));

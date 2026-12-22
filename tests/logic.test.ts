@@ -126,6 +126,7 @@ test('residents: enough lines, none twice, none out of tone', () => {
   const lines = [...Object.values(RESIDENTS).flatMap((r) => [r.dark, r.lit]), ...Object.values(AFTER)];
   assert.equal(Object.keys(RESIDENTS).length, STRUCTURES.length);
   for (const l of lines) assert.ok(l.length >= 3, 'at least three a state');
+  for (const l of Object.values(AFTER).flat()) assert.match(l, /Engineer/, 'an answer is spoken to the engineer');
   const all = lines.flat();
   assert.equal(new Set(all).size, all.length, 'a line used in two places could show twice in a row');
   for (const l of all) assert.doesNotMatch(l, /fail|pass(ing|ed)? rate|passing|disappoint|let (us|me|them) down|ashamed|angry|lazy|hurry|wrong|\u2014/i, l);

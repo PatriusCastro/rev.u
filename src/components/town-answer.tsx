@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, CircleHelp, X } from 'lucide-react';
 import type { Light, Result, StructureId, outcomes } from '@/lib/town';
 import type { Scene } from './town-scene';
-import { Says } from './resident';
 import { Zoom } from './town';
 import { ic } from './ui';
 
@@ -23,7 +22,7 @@ function line(result: Result, now: Light) {
 export function TownAnswer({ town, result }: { town: TownOutcome; result: Result | null }) {
   const [scene, setScene] = useState<Scene | null>(null);
   const [failed, setFailed] = useState(false);
-  const box = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null), mark = useRef<HTMLSpanElement>(null);
+  const host = useRef<HTMLDivElement>(null), mark = useRef<HTMLSpanElement>(null);
 
   useEffect(() => { import('./town-scene').catch(() => {}); }, []); // ready before the first answer
 
@@ -40,11 +39,6 @@ export function TownAnswer({ town, result }: { town: TownOutcome; result: Result
         if (made) setScene(made); else fail();
       } catch { if (!gone) fail(); }
     }));
-    // Only as far as needed to clear the docked button, and the Scratch pad button above it where there is one.
-    const page = box.current?.closest('.scroll'), dock = page?.querySelector('.dock'), pad = page?.parentElement?.querySelector('.fab');
-    const covered = (dock?.clientHeight ?? 0) + (pad?.clientHeight ? pad.clientHeight + 12 : 0);
-    const under = box.current && page ? box.current.getBoundingClientRect().bottom - (page.getBoundingClientRect().bottom - covered) : 0;
-    if (under > 0) page!.scrollBy({ top: under, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     return () => { gone = true; cancelAnimationFrame(wait); made?.destroy(); };
   }, [result]);
 
@@ -62,7 +56,7 @@ export function TownAnswer({ town, result }: { town: TownOutcome; result: Result
   if (!result) return null;
   const Icon = ICON[result];
   return (
-    <div className="card townans" ref={box}>
+    <div className="card townans">
       {!failed && (
         <div className="townpic" ref={host}>
           <div className="towntags" aria-hidden><span className={'mark ' + result} ref={mark} hidden={!scene}><Icon {...ic} strokeWidth={2.5} /></span></div>
@@ -70,7 +64,6 @@ export function TownAnswer({ town, result }: { town: TownOutcome; result: Result
         </div>
       )}
       <p role="status"><b className="t">{town.name}</b><span className="sub">{line(result, town.after[result])}</span></p>
-      <Says id={town.id} mood={result} />
     </div>
   );
 }

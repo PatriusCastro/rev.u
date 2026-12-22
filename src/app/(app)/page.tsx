@@ -85,6 +85,8 @@ export default async function Today() {
     ? { Icon: CircleCheck, title: 'Done for today', sub: `You worked ${doneToday} ${doneToday === 1 ? 'problem' : 'problems'}. Anything more is extra.` }
     : { Icon: Clock, title: 'No repeats due today', sub: 'Problems you miss or guess come back here on their day.' };
   const closing = structures.every((s) => s.power === 1) ? 'Every light is on. Nothing is due until tomorrow.' : 'Nothing is due until tomorrow. The last lights come on then.';
+  // With nothing due, the town card carries the first stop's button, so a small phone shows it without scrolling.
+  const first = !promote || !practice ? null : sweep ? { action: startSweep, button: 'Start final sweep' } : { action: startPractice.bind(null, practice.id), button: 'Start practice' };
   const repeats = (tone: 'pri' | 'inv') => cont
     ? <Link className={`btn ${tone} full`} href={`/attempt/${open![0].id}`}>Continue repeats<ArrowRight {...ic} className="mv" /></Link>
     : <form action={startRepeats}><Submit className={`btn ${tone} full`} pendingText="Starting…">Start repeats<ArrowRight {...ic} className="mv" /></Submit></form>;
@@ -124,7 +126,12 @@ export default async function Today() {
                 {cont > 0 && cont < due!.length && <span className="sub">{cont} left in the set you started.</span>}
                 {repeats('pri')}
               </>
-            ) : <div><span className="t">{calm.title}</span><span className="sub">{finished && !note ? closing : calm.sub}</span></div>}>{plain}</Town>
+            ) : (
+              <>
+                <div><span className="t">{calm.title}</span><span className="sub">{finished && !note ? closing : calm.sub}</span></div>
+                {first && <form action={first.action}><Submit className="btn pri full" pendingText="Starting…">{first.button}<ArrowRight {...ic} className="mv" /></Submit></form>}
+              </>
+            )}>{plain}</Town>
           ) : (
             <div className="grp">{plain}<form action={setTown.bind(null, true)}><Submit className="chip"><MapIcon {...ic} />Show the town</Submit></form></div>
           )}
@@ -134,12 +141,12 @@ export default async function Today() {
             <h2 className="label">{dueCount ? 'Then' : done ? 'If you want more' : 'Your route today'}</h2>
             {practice ? (
               <div className="route">
-                {/* With no repeats due, the first stop becomes the screen's one main action. */}
+                {/* With no repeats due and the town hidden, the first stop becomes the screen's one main action. */}
                 {sweep > 0 && (
-                  <StartStop n={offset} action={startSweep} main={promote} tile={<span className="tile"><CheckCheck {...ic} /></span>}
+                  <StartStop n={offset} action={startSweep} main={promote && !showTown} tile={<span className="tile"><CheckCheck {...ic} /></span>}
                     title="Final sweep" sub={`${sweep} cleared ${sweep === 1 ? 'problem' : 'problems'} not answered in the last 2 weeks`} button="Start final sweep" />
                 )}
-                <StartStop n={1 + offset} action={startPractice.bind(null, practice.id)} main={promote && !sweep}
+                <StartStop n={1 + offset} action={startPractice.bind(null, practice.id)} main={promote && !sweep && !showTown}
                   tile={<span className={'tile' + (ranked[0].answered >= MIN_ANSWERS && ranked[0].correct / ranked[0].answered < 0.5 ? ' w' : '')}><AreaIcon topicId={practice.id} /></span>}
                   title={practice.name} sub={`Practice ${Math.min(10, data.stats.get(practice.id)!.total)}, ${ranked[0].answered < MIN_ANSWERS ? 'a topic you have barely started' : 'your weakest topic'}`} button="Start practice" />
                 {lesson && (
@@ -161,9 +168,9 @@ export default async function Today() {
         <div className="grp" style={{ gap: 20 }}>
           <div className="bento">
             <div className="card"><Ring value={doneToday / target} label={`${Math.round((100 * doneToday) / Math.max(1, target))}%`} /><div><span className="t">{doneToday} of {target}</span><span className="sub">problems today</span></div></div>
-            <Link className="card" href="/setup" aria-label={`${daysLeft} days to the exam on ${examDay}. Change exam date`}>
+            <Link className="card" href="/setup">
               <div className="num">{daysLeft}</div>
-              <div><span className="t">{daysLeft === 1 ? 'day' : 'days'} to the exam</span><span className="sub">{examDay} <Pencil {...ic} size={13} className="chev" /></span></div>
+              <div><span className="t">{daysLeft === 1 ? 'day' : 'days'} to the exam</span><span className="sub">{examDay} <Pencil {...ic} size={13} className="chev" /><span className="sr-only">Change exam date</span></span></div>
             </Link>
           </div>
           <div className="card wk">

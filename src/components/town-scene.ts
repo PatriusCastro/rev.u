@@ -90,7 +90,7 @@ export function createTown(onLost: () => void) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const off = new AbortController(), on = { signal: off.signal };
   const fleet = cars(), dust: Dust[] = [], dancing: Partial<Record<StructureId, number>> = {}, pointers = new Map<number, [number, number]>();
-  let host: HTMLElement | null = null, o: Options, plan = false, visible = true, raf = 0, last = 0, drawn = 0, moved = 0, posed = -1, placed = '';
+  let host: HTMLElement | null = null, o: Options, plan = false, visible = true, raf = 0, last = 0, drawn = 0, moved = 0, posed = -1, placed = '', quiet = 0;
   let damage: Damage, night = 0, scale = 1, basis = { r: [1, 0, 0], u: [0, 1, 0], b: [0, 0, 1], t: [0, 1.5, 0] }, center = [0, 0];
   const want = { ...HOME }, cam = { ...HOME };
   const target = () => (IDS.some((id) => o.damage[id] > 0) ? .58 : .9); // dusk while something is due, night once every lamp is on
@@ -151,7 +151,7 @@ export function createTown(onLost: () => void) {
   const busy = () => pointers.size > 0 || dust.length > 0 || IDS.some((id) => damage[id] !== o.damage[id]) || Math.abs(cam.zoom - want.zoom) + Math.abs(cam.angle - want.angle) + Math.abs(cam.pitch - want.pitch) > .004;
   function frame(ms: number) {
     raf = 0;
-    if (motion.matches || busy() || ms - drawn >= (Object.keys(dancing).length ? DANCE_MS : IDLE_MS)) {
+    if (motion.matches || busy() || ms > quiet && ms - drawn >= (Object.keys(dancing).length ? DANCE_MS : IDLE_MS)) {
       render(ms, last ? Math.min(.1, (ms - last) / 1000) : 0);
       last = drawn = ms;
     }
@@ -179,6 +179,8 @@ export function createTown(onLost: () => void) {
 
   canvas.addEventListener('webglcontextlost', () => { destroy(); onLost(); }, on);
   motion.addEventListener('change', wake, on);
+  // The town holds still while the page scrolls, so a slow phone spends its time on the scroll.
+  document.addEventListener('scroll', () => { quiet = performance.now() + 150; }, { ...on, capture: true, passive: true });
   document.addEventListener('visibilitychange', () => { last = 0; wake(); }, on);
   canvas.addEventListener('pointerdown', (e) => { if (!pointers.size) moved = 0; pointers.set(e.pointerId, [e.clientX, e.clientY]); canvas.setPointerCapture(e.pointerId); wake(); }, on);
   canvas.addEventListener('pointermove', (e) => {

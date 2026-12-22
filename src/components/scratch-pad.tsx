@@ -74,7 +74,7 @@ export function ScratchPad({ problemHtml, figure }: { problemHtml: string; figur
 
   return (
     <>
-      <button className="fab" onClick={() => setOpen(true)}><Pen {...ic} />Scratch pad</button>
+      <button className="fab" onClick={() => setOpen(true)}><Pen {...ic} /><span>Scratch pad</span></button>
       <div className={'pad' + (open ? ' open' : '') + (full ? ' full' : '')} role={full ? 'dialog' : undefined} aria-label="Scratch pad">
         <div className="padbar">
           <span className="t">Scratch pad</span>
