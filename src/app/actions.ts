@@ -5,6 +5,7 @@ import { db, session } from '@/lib/supabase';
 import { revoke, savedAccounts, writeSaved } from '@/lib/saved';
 import { revalidatePath } from 'next/cache';
 import { dayOf } from '@/lib/schedule';
+import { sweepIds } from '@/lib/data';
 import { inline } from '@/lib/math';
 import { checkProblem } from '@/lib/content';
 
@@ -178,9 +179,9 @@ export async function startPractice(topicId: string) {
   const { supabase } = await session();
   const [{ data: qs }, { data: done }] = await Promise.all([
     supabase.from('questions').select('id').eq('topic_id', topicId),
-    supabase.from('answers').select('question_id, correct, questions!inner(topic_id)').eq('questions.topic_id', topicId),
+    supabase.from('answers').select('question_id, correct, guessed, questions!inner(topic_id)').eq('questions.topic_id', topicId),
   ]);
-  const right = new Set((done ?? []).filter((a) => a.correct).map((a) => a.question_id));
+  const right = new Set((done ?? []).filter((a) => a.correct && !a.guessed).map((a) => a.question_id));
   const seen = new Set((done ?? []).map((a) => a.question_id));
   const ids = (qs ?? []).map((q) => q.id as string);
   // Unseen first, then ones never answered right, then the rest; 10 per set.
@@ -192,6 +193,13 @@ export async function startRepeats() {
   const { supabase } = await session();
   const { data } = await supabase.from('repeats').select('question_id').is('cleared_at', null).lte('due', dayOf()).order('due');
   await startAttempt('repeat', (data ?? []).map((r) => r.question_id));
+}
+
+/** Cleared problems once more before the exam. A practice set, so it stays apart from "Continue repeats". */
+export async function startSweep() {
+  const { supabase } = await session();
+  const { data: profile } = await supabase.from('profiles').select('exam_date').single();
+  await startAttempt('practice', profile?.exam_date ? await sweepIds(supabase, profile.exam_date) : []);
 }
 
 export async function startMock(subjectId: string) {
@@ -225,14 +233,15 @@ export type AnswerResult =
   | { saved: true }
   | { error: string; over?: boolean };
 
-export async function submitAnswer(attemptId: string, questionId: string, choice: string): Promise<AnswerResult> {
+export async function submitAnswer(attemptId: string, questionId: string, choice: string, guess = false): Promise<AnswerResult> {
   const { supabase } = await session();
-  const { data, error } = await supabase.rpc('submit_answer', { p_attempt: attemptId, p_question: questionId, p_choice: choice });
+  const { data, error } = await supabase.rpc('submit_answer', { p_attempt: attemptId, p_question: questionId, p_choice: choice, p_guess: guess });
   if (error) return { error: 'Your answer could not be saved. Check your connection and try again.' };
   if (data.error || data.saved) return data;
   // An empty choice is "Show me how": a miss, so it comes back like any other.
   const message = choice === '' ? 'Here is how it is solved. It comes back tomorrow.'
     : !data.correct ? 'Not yet. It comes back tomorrow.'
+    : guess ? (data.moved ? 'Correct, but a guess. It comes back tomorrow.' : 'Correct, but a guess. Its repeat stays on the same day.')
     : data.stage === 'cleared' ? 'Correct. It is cleared from your notebook.'
     : data.moved ? `Correct. It comes back in ${data.stage} days.`
     : 'Correct.';

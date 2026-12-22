@@ -1,4 +1,4 @@
-topic: structural/design-construction
+topic: structural/construction-management
 title: Cement bags for isolated footings
 answer: D
 hint: Find the concrete volume of one footing, multiply by the number of footings, then use the bags per cubic metre. You cannot buy part of a bag.

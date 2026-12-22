@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, daysBetween, dayOf } from '../src/lib/schedule.ts';
-import { rankTopics, dailyTarget, streak, weekDays } from '../src/lib/plan.ts';
+import { rankTopics, dailyTarget, finalSweep, streak, weekDays } from '../src/lib/plan.ts';
 import { parseProblem } from '../src/lib/content.ts';
 import { inline, rich } from '../src/lib/math.ts';
 
@@ -27,6 +27,18 @@ test('daily target, streak and week', () => {
   assert.equal(streak(new Set([...days, '2026-11-21']), '2026-11-21', addDays), 3);
   assert.equal(streak(days, '2026-11-22', addDays), 0);
   assert.deepEqual(weekDays('2026-11-21', addDays).slice(0, 1), ['2026-11-16'], '21 Nov 2026 is a Saturday');
+});
+
+test('final sweep: last 21 days, not answered for 14, oldest first, 10 at most', () => {
+  const c = (id: string, ago: number) => ({ id, ago });
+  const ids = (daysLeft: number, list = [c('recent', 13), c('edge', 14), c('old', 40), c('mid', 20)]) => finalSweep(list, daysLeft).map((x) => x.id);
+  assert.deepEqual(ids(21), ['old', 'mid', 'edge']);
+  assert.deepEqual(ids(1), ['old', 'mid', 'edge']);
+  assert.deepEqual(ids(22), [], 'too early');
+  assert.deepEqual(ids(0), [], 'exam day');
+  assert.deepEqual(ids(-3), [], 'after the exam');
+  const many = ids(10, Array.from({ length: 12 }, (_, i) => c(String(i), 14 + i)));
+  assert.equal(many.length, 10); assert.equal(many[0], '11');
 });
 
 const good = `topic: trigonometry/angles-of-elevation

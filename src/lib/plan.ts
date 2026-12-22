@@ -21,6 +21,15 @@ export function dailyTarget(unseen: number, daysLeft: number): number {
   return daysLeft <= 1 ? unseen : Math.ceil(unseen / daysLeft);
 }
 
+/** In the last weeks before the exam, cleared problems come back once more. */
+export const SWEEP_DAYS = 21;
+export const inSweep = (daysLeft: number) => daysLeft >= 1 && daysLeft <= SWEEP_DAYS;
+
+/** Up to 10 cleared problems not answered in the last 14 days, longest unanswered first. `ago` is days since the last answer. */
+export function finalSweep<T extends { ago: number }>(cleared: T[], daysLeft: number): T[] {
+  return inSweep(daysLeft) ? cleared.filter((c) => c.ago >= 14).sort((a, b) => b.ago - a.ago).slice(0, 10) : [];
+}
+
 /** Consecutive days with at least one answer, ending today (or yesterday, if today is still empty). */
 export function streak(days: Set<string>, today: string, addDays: (d: string, n: number) => string): number {
   let d = days.has(today) ? today : addDays(today, -1);

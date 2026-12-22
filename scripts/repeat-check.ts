@@ -14,9 +14,10 @@ assert.ok(q, 'import content first (npm run import)');
 const wrong = q.answer === 'A' ? 'B' : 'A';
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Manila' }).format(new Date());
 
-async function answer(choice: string, mode = 'practice') {
+// Without `guess` this is the three-argument call the live app makes until it is redeployed.
+async function answer(choice: string, mode = 'practice', guess?: boolean) {
   const { data: att } = await c.from('attempts').insert({ mode, question_ids: [q!.id], minutes: mode === 'mock' ? 10 : null }).select('id').single();
-  const { data, error } = await c.rpc('submit_answer', { p_attempt: att!.id, p_question: q!.id, p_choice: choice });
+  const { data, error } = await c.rpc('submit_answer', { p_attempt: att!.id, p_question: q!.id, p_choice: choice, ...(guess === undefined ? {} : { p_guess: guess }) });
   assert.ifError(error);
   return { ...data, attempt: att!.id };
 }
@@ -58,4 +59,44 @@ assert.equal((await repeat())!.interval, 3, 'finishing the mock applies the fina
 const late = (await c.rpc('submit_answer', { p_attempt: att!.id, p_question: q.id, p_choice: wrong })).data;
 assert.ok(late.error, 'no answers after the mock ends');
 
-console.log('Repeat rule holds: 1 → 3 → 7 → cleared, misses reset to 1 day, mock answers change until the end.');
+// Guesses. The problem has 2 misses and is at 3 days, due later.
+const days = (n: number) => { const d = new Date(today + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const before = await repeat();
+r = await answer(q.answer, 'practice', true);
+assert.equal(r.correct, true); assert.equal(r.moved, false); assert.equal(r.stage, '3');
+assert.deepEqual(await repeat(), before, 'a right guess before the due date changes nothing');
+
+await makeDue(); r = await answer(q.answer, 'repeat', true);
+assert.equal(r.stage, '1'); assert.equal(r.moved, true);
+assert.deepEqual(await repeat(), { interval: 1, due: days(1), misses: 2, cleared_at: null }, 'a due right guess goes back to 1 day and adds no miss');
+
+await c.from('repeats').update({ interval: 7, due: today }).eq('question_id', q.id);
+r = await answer(q.answer, 'repeat', false); assert.equal(r.stage, 'cleared', 'an explicit "not a guess" follows the normal rule');
+await answer(q.answer, 'practice', true);
+assert.deepEqual(await repeat(), { interval: 1, due: days(1), misses: 2, cleared_at: null }, 'a right guess on a cleared problem puts it back at 1 day');
+
+await c.from('repeats').delete().eq('question_id', q.id);
+await answer(q.answer, 'practice', true);
+assert.deepEqual(await repeat(), { interval: 1, due: days(1), misses: 0, cleared_at: null }, 'a right guess on a new problem enters at 1 day with no miss');
+await answer(wrong, 'practice', true);
+assert.equal((await repeat())!.misses, 1, 'a wrong guess is a miss');
+
+// Topic accuracy leaves out right guesses; the answer itself is still marked correct for the set score.
+const { data: all } = await c.from('answers').select('correct, guessed');
+const { data: tp } = await c.from('topic_progress').select('answered, correct').gt('answered', 0).single();
+assert.equal(tp!.answered, all!.length);
+assert.equal(tp!.correct, all!.filter((a) => a.correct && !a.guessed).length);
+assert.equal(all!.filter((a) => a.correct && a.guessed).length, 4);
+
+// "Show me how" is never a guess, and a mock exam ignores the flag.
+await answer('', 'practice', true);
+const m2 = await answer(q.answer, 'mock', true);
+assert.equal((await c.from('answers').select('guessed').eq('attempt_id', m2.attempt).single()).data!.guessed, false, 'mock answers are never guesses');
+assert.equal((await c.from('answers').select('guessed').eq('choice', '').eq('guessed', true)).data!.length, 0, '"Show me how" is never a guess');
+
+// Only one version of each function, closed to signed-out callers.
+const anon = createClient(url, key, { auth: { persistSession: false } });
+assert.equal((await anon.rpc('submit_answer', { p_attempt: att!.id, p_question: q.id, p_choice: 'A' })).error?.code, '42501', 'signed-out callers are refused');
+assert.equal((await anon.rpc('apply_repeat', { p_question: q.id, p_correct: true })).error?.code, '42501', 'signed-out callers are refused');
+
+console.log('Repeat rule holds: 1 → 3 → 7 → cleared, misses reset to 1 day, right guesses return at 1 day with no miss, mock answers change until the end.');

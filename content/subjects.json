@@ -1,9 +1,9 @@
 {
-  "_note": "Weights and mock sizes are unconfirmed starting values. Check them against the PRC exam program before the pilot.",
+  "_note": "Names and weights are from the September 2026 PRC exam program. Check them again when the March 2027 program is posted. Mock sizes are unconfirmed starting values.",
   "exam": { "id": "ce", "name": "Civil Engineering" },
   "subjects": [
-    { "id": "math", "name": "Mathematics, Surveying and Transportation Engineering", "weight": 35, "mock_items": 20, "mock_minutes": 40 },
-    { "id": "hgeo", "name": "Hydraulics and Geotechnical Engineering", "weight": 30, "mock_items": 20, "mock_minutes": 40 },
-    { "id": "struct", "name": "Structural Engineering and Construction", "weight": 35, "mock_items": 20, "mock_minutes": 40 }
+    { "id": "math", "name": "Applied Mathematics, Surveying, Principles of Transportation and Highway Engineering, Construction Management and Methods", "weight": 35, "mock_items": 20, "mock_minutes": 40 },
+    { "id": "hgeo", "name": "Hydraulics and Principles of Geotechnical Engineering", "weight": 30, "mock_items": 20, "mock_minutes": 40 },
+    { "id": "struct", "name": "Principles of Structural Analysis and Design", "weight": 35, "mock_items": 20, "mock_minutes": 40 }
   ]
 }

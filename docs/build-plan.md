@@ -41,11 +41,10 @@ The PRC website refused connections on the day this was researched. Rows marked 
 
 | Fact | What the sources say | Status |
 |---|---|---|
-| Subjects | Three: Mathematics, Surveying and Transportation Engineering; Hydraulics and Geotechnical Engineering; Structural Engineering and Construction | Unconfirmed names |
-| Weights | 35 / 30 / 35 on current review sites. A 2009 Board resolution set 33⅓ each from November 2013. | Conflict |
+| Subjects and weights | Principles of Structural Analysis and Design, 35%. Applied Mathematics, Surveying, Principles of Transportation and Highway Engineering, Construction Management and Methods, 35%. Hydraulics and Principles of Geotechnical Engineering, 30%. | Read from the September 2026 program. Check again when the March 2027 program is posted |
 | Pass mark | 70% general average, no subject below 50% | Unconfirmed |
 | Math topics | Algebra, plane and spherical trigonometry, analytic geometry, solid mensuration, calculus, differential equations, probability and statistics | Read in the 2009 resolution |
-| Items and time per subject | Not retrieved | Unknown |
+| Items and time per subject | Not retrieved. The app's mock sizes are starting values. | Unconfirmed |
 | Calculators | 96 allowed models under PRC Resolution 1809 (2024). Casio fx-991ES and fx-991ES PLUS are banned; two of three sites also list fx-570ES PLUS as banned. | Unconfirmed |
 
 ## How it works
@@ -71,6 +70,12 @@ flowchart LR
 - A correct answer at 7 days clears it from the notebook.
 - A wrong answer at any point sends it back to 1 day.
 - Mock exam mistakes enter the notebook the same way.
+- A right answer marked "I am guessing" goes in at 1 day, or back to 1 day if it was due. It does not count as a miss, or as correct in topic accuracy. Before the due date it changes nothing. Mock exams and quizzes have no guess box.
+
+### Final sweep
+
+- From 21 days before the exam date, Today offers up to 10 cleared problems not answered in the last 14 days, longest unanswered first.
+- It is a practice set, shown after due repeats. A miss goes back to 1 day like any other.
 
 ### Daily review plan rule
 
@@ -192,7 +197,7 @@ $h = 20\sqrt{3} \approx 34.64$ m.
 |---|---|---|
 | Nobody is assigned to write content | The app launches empty | Decide the author before phase 3; Trigonometry first proves the pace |
 | A published solution is wrong | Reviewers learn the wrong method | A licensed civil engineer checks every solution |
-| Exam weights and topics are unconfirmed | Review plan and mock exams are weighted wrongly | Weights are stored as data, so they change without code |
+| Exam weights or topics change in the March 2027 program | Review plan and mock exams are weighted wrongly | Weights are stored as data, so they change without code |
 | Uploaded PDFs are copyrighted review material | Legal exposure if shared | Uploads stay private to the uploader, with no sharing feature |
 | PDF storage grows past the free tier | A monthly bill appears | Size cap and per-user quota from day one |
 | Calculator notes name a banned model | Reviewers buy the wrong calculator | Notes wait until the PRC list is confirmed |
@@ -200,12 +205,12 @@ $h = 20\sqrt{3} \approx 34.64$ m.
 ## Open decisions
 
 1. **Content author:** you, a civil engineering instructor, or licensed material. This sets the pace of everything after phase 4.
-2. **Exam facts:** open the current PRC exam program and Table of Specifications and confirm the weights, items per subject and time limits.
+2. **Exam facts:** check the names and weights against the March 2027 program when it is posted, and confirm the items per subject and time limits.
 
 ## Sources
 
 - [Board of Civil Engineering Resolution No. 08, s. 2009](https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/10/55289) (read)
-- [PRC 2022 Table of Specifications](https://www.prc.gov.ph/sites/default/files/2022-01%20published%20TOS%20Civil%20Engineering.pdf) and [September 2026 exam program](https://www.prc.gov.ph/sites/default/files/exam%20program%20Sept%202026%20(CE).pdf) (unreachable, to be checked)
+- [PRC 2022 Table of Specifications](https://www.prc.gov.ph/sites/default/files/2022-01%20published%20TOS%20Civil%20Engineering.pdf) and [September 2026 exam program](https://www.prc.gov.ph/sites/default/files/exam%20program%20Sept%202026%20(CE).pdf) (the program's subjects and weights are recorded above; the Table of Specifications is still to be checked)
 - [supertutor.ph](https://supertutor.ph/resources/blog/licensure-exams/cele-overview/) and [reviewersph.com](https://reviewersph.com/prev/ce-coverage) on subjects and weights
 - [topnotcher.ph](https://topnotcher.ph/prc-list-of-allowed-calculator-models/) and [slrcreview.com](https://www.slrcreview.com/2026/09/prc-allowed-non-programmable-calculators.html) on allowed calculators
 - [Worked-example effect](https://en.wikipedia.org/wiki/Worked-example_effect) and [Dunlosky on practice testing and spaced practice](https://www.aft.org/ae/fall2013/dunlosky)

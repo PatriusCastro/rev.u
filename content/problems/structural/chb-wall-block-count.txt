@@ -1,4 +1,4 @@
-topic: structural/design-construction
+topic: structural/construction-management
 title: Hollow blocks for a wall with openings
 answer: A
 hint: Count blocks on the net wall area. Deduct every opening before multiplying.
