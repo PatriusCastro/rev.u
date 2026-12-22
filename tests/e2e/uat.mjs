@@ -95,7 +95,7 @@ await step('subjects -> lesson -> practice', async () => {
   await page.click('a[href="/lesson/trigonometry/angles-of-elevation"]'); await page.waitForURL('**/lesson/**');
   timings.lessonKatex = await page.locator('.katex').count();
   await audit('lesson-phone'); await shot('03-lesson');
-  await page.click('button:has-text("Practise")'); await page.waitForURL('**/attempt/**');
+  await page.click('button:has-text("Practice")'); await page.waitForURL('**/attempt/**');
 });
 const practiceUrl = page.url();
 await audit('problem-phone'); await shot('04-problem');
@@ -212,7 +212,7 @@ await shot('12-404');
 // 7. Keyboard
 await step('keyboard: tab reaches options, focus ring shows, Escape leaves full-screen pad', async () => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await go('/lesson/trigonometry/sine-cosine-law'); await page.click('button:has-text("Practise")'); await page.waitForURL('**/attempt/**');
+  await go('/lesson/trigonometry/sine-cosine-law'); await page.click('button:has-text("Practice")'); await page.waitForURL('**/attempt/**');
   let found = false;
   for (let i = 0; i < 12 && !found; i++) { await page.keyboard.press('Tab'); found = await page.evaluate(() => !!document.activeElement?.closest('.opts')); }
   expect(found, 'options not reachable by Tab');

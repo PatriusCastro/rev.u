@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, BookOpen, ChevronLeft, CircleCheck, CircleX, Clock, Flag, Lightbulb, Repeat } from 'lucide-react';
 import { submitAnswer, finishAttempt, type AnswerResult } from '@/app/actions';
+import { Says } from './resident';
 import { ScratchPad } from './scratch-pad';
 import { TownAnswer, type TownOutcome } from './town-answer';
 import { ScheduleTracker, ic } from './ui';
@@ -68,6 +69,7 @@ export function Problem(p: ProblemProps) {
       <div className="solve">
         <div className="scroll">
           <div className="grp">
+            {p.town && !mock && <div><p className="place"><b>{p.town.name}</b><span className="sub">{p.town.work}</span></p><Says id={p.town.id} mood={p.town.before[p.town.id].power < 1 ? 'dark' : 'lit'} /></div>}
             <div className="q" dangerouslySetInnerHTML={{ __html: p.bodyHtml }} />
             {p.figure && <div className="card figc fig" dangerouslySetInnerHTML={{ __html: p.figure }} />}
           </div>

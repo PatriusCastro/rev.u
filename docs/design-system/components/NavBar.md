@@ -12,7 +12,7 @@ The main navigation: Today, Subjects, Notebook, Library. It takes three forms de
 
 - **Active**: `green` icon and label, semi-bold, on a `green-soft` background.
 - **Inactive**: `ink-2` icon and label, no background.
-- The background and colour change over 200ms.
+- The background and color change over 200ms.
 
 ## Rules
 

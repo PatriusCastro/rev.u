@@ -1,9 +1,9 @@
-// The town's shapes, built from flat-coloured triangles. Pure: no canvas or browser needed.
+// The town's shapes, built from flat-colored triangles. Pure: no canvas or browser needed.
 // Each vertex is 7 numbers: x, y, z, r, g, b, glow. `d` is damage, from 0 (sound) to 1 (cracked, lights out).
 import type { StructureId } from './town';
 
 type Vec = number[];
-type Colour = number | Vec;
+type Color = number | Vec;
 type Mesh = ReturnType<typeof mesh>;
 
 export const VERTEX = 7;
@@ -14,14 +14,17 @@ export const blend = (a: number, b: number, t: number): Vec => { const q = rgb(b
 function mesh() {
   const v: number[] = [];
   let m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; // 3 rows of a 4x4 matrix
-  const at = (p: Vec) => [0, 4, 8].map((i) => m[i] * p[0] + m[i + 1] * p[1] + m[i + 2] * p[2] + m[i + 3]);
   const g = {
     v,
-    tri(a: Vec, b: Vec, c: Vec, k: Colour, e = 0) {
-      const col = typeof k === 'number' ? rgb(k) : k;
-      for (const p of [a, b, c]) v.push(...at(p), ...col, e);
+    tri(a: Vec, b: Vec, c: Vec, k: Color, e = 0) {
+      // Written out in full: this runs for every triangle on every frame.
+      const num = typeof k === 'number', r = num ? (k >> 16 & 255) / 255 : k[0], gr = num ? (k >> 8 & 255) / 255 : k[1], bl = num ? (k & 255) / 255 : k[2];
+      for (let i = 0; i < 3; i++) {
+        const p = i === 0 ? a : i === 1 ? b : c, x = p[0], y = p[1], z = p[2];
+        v.push(m[0] * x + m[1] * y + m[2] * z + m[3], m[4] * x + m[5] * y + m[6] * z + m[7], m[8] * x + m[9] * y + m[10] * z + m[11], r, gr, bl, e);
+      }
     },
-    quad(a: Vec, b: Vec, c: Vec, d: Vec, k: Colour, e?: number) { g.tri(a, b, c, k, e); g.tri(a, c, d, k, e); },
+    quad(a: Vec, b: Vec, c: Vec, d: Vec, k: Color, e?: number) { g.tri(a, b, c, k, e); g.tri(a, c, d, k, e); },
     /** Draws `fn` moved to x, y, z and turned. */
     in(x: number, y: number, z: number, ry: number, fn: () => void, rx = 0, rz = 0) {
       const o = m, c = Math.cos(ry), s = Math.sin(ry), a = Math.cos(rx), b = Math.sin(rx), p = Math.cos(rz), q = Math.sin(rz);
@@ -30,18 +33,18 @@ function mesh() {
       fn();
       m = o;
     },
-    box(x: number, y: number, z: number, w: number, h: number, d: number, k: Colour, e?: number) {
+    box(x: number, y: number, z: number, w: number, h: number, d: number, k: Color, e?: number) {
       const X = x - w / 2, Y = y, Z = z - d / 2, U = x + w / 2, V = y + h, W = z + d / 2;
       g.quad([X, V, Z], [U, V, Z], [U, V, W], [X, V, W], k, e); g.quad([X, Y, Z], [U, Y, Z], [U, Y, W], [X, Y, W], k, e);
       g.quad([X, Y, W], [U, Y, W], [U, V, W], [X, V, W], k, e); g.quad([X, Y, Z], [U, Y, Z], [U, V, Z], [X, V, Z], k, e);
       g.quad([X, Y, Z], [X, Y, W], [X, V, W], [X, V, Z], k, e); g.quad([U, Y, Z], [U, Y, W], [U, V, W], [U, V, Z], k, e);
     },
-    gable(x: number, y: number, z: number, w: number, h: number, d: number, k: Colour, wall: Colour = 0xf6e7cf) {
+    gable(x: number, y: number, z: number, w: number, h: number, d: number, k: Color, wall: Color = 0xf6e7cf) {
       const X = x - w / 2, U = x + w / 2, Z = z - d / 2, W = z + d / 2, V = y + h;
       g.quad([X, y, W], [U, y, W], [U, V, z], [X, V, z], k); g.quad([X, y, Z], [U, y, Z], [U, V, z], [X, V, z], k);
       g.tri([X + .12, y, Z], [X + .12, y, W], [X + .12, V, z], wall); g.tri([U - .12, y, Z], [U - .12, y, W], [U - .12, V, z], wall);
     },
-    cyl(x: number, y: number, z: number, r: number, R: number, h: number, k: Colour, n = 8) {
+    cyl(x: number, y: number, z: number, r: number, R: number, h: number, k: Color, n = 8) {
       for (let i = 0; i < n; i++) {
         const a = i / n * 6.2832, b = (i + 1) / n * 6.2832;
         const s = [x + Math.cos(b) * R, y + h, z + Math.sin(b) * R], t = [x + Math.cos(a) * R, y + h, z + Math.sin(a) * R];
@@ -49,7 +52,7 @@ function mesh() {
         if (R) g.tri(t, s, [x, y + h, z], k);
       }
     },
-    beam(p: Vec, q: Vec, t: number, k: Colour, e?: number) {
+    beam(p: Vec, q: Vec, t: number, k: Color, e?: number) {
       const d = q.map((c, i) => c - p[i]), L = Math.hypot(...d) || 1, n = d.map((c) => c / L);
       let u = Math.abs(n[1]) > .9 ? [1, 0, 0] : [n[2], 0, -n[0]];
       const l = Math.hypot(...u); u = u.map((c) => c / l * t / 2);
@@ -59,7 +62,7 @@ function mesh() {
       const end = (b: Vec) => g.quad(o(b, C[0]), o(b, C[1]), o(b, C[2]), o(b, C[3]), k, e);
       end(p); end(q);
     },
-    poly(P: Vec[], y: number, h: number, k: Colour, side = k) {
+    poly(P: Vec[], y: number, h: number, k: Color, side = k) {
       const cx = P.reduce((a, p) => a + p[0], 0) / P.length, cz = P.reduce((a, p) => a + p[1], 0) / P.length;
       P.forEach((p, i) => {
         const q = P[(i + 1) % P.length];
@@ -67,7 +70,7 @@ function mesh() {
         if (h) g.quad([p[0], y, p[1]], [q[0], y, q[1]], [q[0], y + h, q[1]], [p[0], y + h, p[1]], side);
       });
     },
-    path(P: Vec[], t: number, k: Colour) { P.slice(1).forEach((p, i) => g.beam(P[i], p, t, k)); },
+    path(P: Vec[], t: number, k: Color) { P.slice(1).forEach((p, i) => g.beam(P[i], p, t, k)); },
   };
   return g;
 }
@@ -89,9 +92,11 @@ export const AT: Record<StructureId, Vec> = {
 // Each home and street lamp gets its power through one structure. x, z, turn, structure.
 const HOMES: [number, number, number, StructureId][] = [
   [-6, -.6, 0, 'bridge'], [-3.9, -2.6, .3, 'dam'], [-6.3, -3.6, -.2, 'dam'], [-6, 6, .2, 'bridge'], [-3.9, 7.6, -1.4, 'bridge'], [-6.4, 8.6, 1.2, 'inn'],
-  [-4.6, 10.4, -.4, 'site'], [-6.6, 11.6, .5, 'site'], [-11.6, -6, .2, 'school'], [-12.4, 1, 0, 'cross'], [-15.6, 1, 0, 'cross'], [5.6, .6, 0, 'dam'],
+  [-4.6, 10.4, -.4, 'site'], [-6.6, 11.6, .5, 'site'], [-11.6, -6, .2, 'school'], [-15.6, 5.5, .2, 'cross'], [-15.6, 1, 0, 'cross'], [5.6, .6, 0, 'dam'],
   [7.8, -.2, .2, 'wall'], [4.6, -2.2, -.3, 'dam'], [10, 1, -.3, 'wall'], [10.2, 10.6, .3, 'gate'], [9.4, -3, 0, 'wall'], [16.6, 3.6, -.6, 'road'], [-11.3, 11.6, .3, 'site'],
 ];
+/** How many homes each structure powers. */
+export const homes = () => Object.fromEntries(Object.keys(AT).map((id) => [id, HOMES.filter((h) => h[3] === id).length])) as Record<StructureId, number>;
 const LAMPS: [number, number, StructureId][] = [
   [-16, 1.8, 'cross'], [-12, 4.2, 'cross'], [-6.6, 4.2, 'bridge'], [5, 1.8, 'bridge'], [7.4, 4.2, 'wall'], [-10.2, 8, 'site'], [-7.8, -2, 'school'], [-10.2, 12, 'site'],
   [3.6, -4.6, 'dam'], [8.4, 5.4, 'gate'], [12.2, 5.2, 'road'], [16.6, -1.6, 'road'], [10.8, 7.4, 'inn'],
@@ -320,14 +325,77 @@ export function structure(id: StructureId, d: number, t: number, seen: number): 
   return g.v;
 }
 
+// Residents: a small group by each structure. In the dark they fan themselves, hold up a drawing of a light bulb or
+// yawn. They dance when it is fixed. Larger than life, so they can be seen on a phone.
+const GROUPS: Record<StructureId, [number, number][]> = {
+  bridge: [[-5.4, 1.2], [-4.5, .9], [-4, -.5]], dam: [[3, -3.6], [3.2, -2.5], [2.9, -1.5]], gate: [[5, 5.9], [6, 5.6], [6.9, 6]],
+  wall: [[6.1, -3.7], [7, -3.4], [6.4, -2.6]], site: [[-10.7, 10.3], [-10.6, 9.3], [-11.3, 9.8]], school: [[-10.6, -.2], [-10.7, .9], [-14, -.7]],
+  inn: [[12.4, 11.2], [13.4, 11], [12.8, 12.1]], road: [[12, -.3], [11.5, .5], [12.4, -1.2]], cross: [[-11, 4.8], [-11.8, 5.3], [-10.7, 5.8]],
+};
+const SKIN = [0xc68a5e, 0xa86f48, 0xd8a077], SHIRTS = [0xe2683a, 0x2f7f86, 0xf2c14b, 0xf7f3e6, 0x3e63c4], HAIR = 0x2a211d;
+type Act = 'fan' | 'bulb' | 'yawn' | 'dance' | 'idle' | 'sit';
+function person(g: Mesh, x: number, y: number, z: number, turn: number, i: number, act: Act, t: number, size = 1.6) {
+  const beat = t * 7 + i * 1.7, k = .5 + .5 * Math.sin(t * .9 + i), skin = SKIN[i % 3], shirt = SHIRTS[i % 5];
+  const hop = act === 'dance' ? Math.abs(Math.sin(beat)) * .2 : 0, sway = act === 'dance' ? Math.sin(beat / 2) * .5 : 0, s = size, low = act === 'sit' ? -.16 : 0;
+  g.in(x, y + hop, z, turn + sway, () => {
+    const box = (a: number, b: number, c: number, w: number, h: number, d: number, col: number, e = 0) => g.box(a * s, b * s, c * s, w * s, h * s, d * s, col, e);
+    const arm = (side: number, hand: Vec) => g.beam([side * .17 * s, (.5 + low) * s, 0], hand.map((v) => v * s), .08 * s, skin);
+    if (act === 'sit') box(0, 0, .12, .26, .12, .36, 0x37506b); else for (const a of [-.07, .07]) box(a, 0, 0, .1, .26, .12, 0x37506b);
+    box(0, .26 + low, 0, .28, .3, .17, shirt); box(0, .58 + low, 0, .2, .2, .19, skin); box(0, .73 + low, -.03, .23, .09, .2, HAIR);
+    if (act === 'fan') { arm(1, [.18, .48, .26]); arm(-1, [-.2, .26, .04]); g.in(.17 * s, .5 * s, .28 * s, Math.sin(t * 6 + i) * .6, () => box(0, 0, 0, .22, .22, .02, 0xf2c14b)); }
+    else if (act === 'bulb') {
+      arm(1, [.16, .84, .08]); arm(-1, [-.16, .84, .08]);
+      g.in(0, .84 * s, .08 * s, 0, () => { box(0, 0, 0, .46, .46, .03, 0xffffff, .45); box(0, .17, .02, .2, .2, .02, 0xd98200); box(0, .08, .02, .1, .09, .02, 0x7a7f80); }, 0, Math.sin(t * 1.3 + i) * .1);
+    } else if (act === 'yawn') { arm(1, [.05, .62, .15]); arm(-1, [-.3, .55 + .35 * k, 0]); }
+    else if (act === 'dance') { const a = Math.sin(beat) * .25; arm(1, [.32, .72 + a, 0]); arm(-1, [-.32, .72 - a, 0]); }
+    else if (act === 'sit') { arm(1, [.1, .3, .26]); arm(-1, [-.1, .3, .26]); }
+    else { arm(1, [.2, .24, .02]); arm(-1, [-.2, .24, .02]); }
+  });
+}
+function chicken(g: Mesh, x: number, z: number, dancing: boolean, t: number) {
+  const a = t * .5, peck = Math.max(0, Math.sin(t * 2.2)) * .5, hop = dancing ? Math.abs(Math.sin(t * 9)) * .3 : 0;
+  g.in(x + Math.cos(a) * .5, 1 + hop, z + Math.sin(a) * .35, dancing ? t * 6 : -a, () => {
+    for (const s of [-.06, .06]) g.box(s, 0, 0, .04, .16, .04, 0xe08a1e);
+    g.box(0, .14, 0, .24, .24, .38, 0xfffaf0); g.box(0, .28, -.24, .16, .2, .12, 0xe9dcc4);
+    g.in(0, .32, .16, 0, () => { g.box(0, 0, 0, .15, .24, .15, 0xfffaf0); g.box(0, .22, 0, .05, .09, .13, 0xd2362a); g.box(0, .1, .11, .06, .05, .1, 0xe08a1e); }, dancing ? 0 : peck);
+  });
+}
+/** The study hut by the school: a student with a candle and two bright eyes, or a lamp and a sleeping cat. */
+function hut(g: Mesh, d: number, dancing: boolean, t: number) {
+  const dark = d > .04;
+  g.in(-12.4, 1, .7, .25, () => {
+    g.box(0, 0, 0, 2.3, .1, 1.7, 0xb98d5f); g.box(0, .1, -.8, 2.3, 1.5, .08, blend(0xf4d9b0, 0xb3a390, d)); g.box(-1.1, .1, -.3, .08, 1.5, 1, blend(0xfbf0db, 0xb9ad98, d));
+    g.beam([1.08, .1, .1], [1.08, 1.6, .1], .09, 0x7a4a2d); g.box(0, 1.6, -.45, 2.6, .1, 1, 0x2f7f86);
+    g.box(.1, .1, .1, 1.2, .42, .5, 0x9b7048); g.box(-.1, .52, .12, .42, .02, .3, 0xffffff); // a table and the notes
+    person(g, .1, .1, -.42, 0, 1, dancing ? 'dance' : 'sit', t, 1.35);
+    if (dark) {
+      g.box(.5, .52, .12, .1, .2, .1, 0xfffaf0); g.box(.5, .72 + .01 * Math.sin(t * 11), .12, .06, .1, .06, 0xffc83d, 1);
+      g.box(-.75, .1, .2, .26, .3, .3, 0x241f22); g.box(-.75, .4, .3, .24, .2, .2, 0x241f22);
+      if (t % 4.2 > .18 || !t) for (const e of [-.06, .06]) g.box(-.75 + e, .48, .41, .06, .06, .02, 0xffe36b, 1);
+    } else {
+      g.beam([.52, .52, .02], [.52, .95, .02], .05, POST); g.box(.42, .92, .06, .26, .12, .2, 0xfff0c0, 1);
+      g.cyl(-.1, .54, .12, .2, .17, .13, 0x4a4146, 9); g.box(.06, .54, .22, .14, .13, .13, 0x4a4146); // the cat, asleep on the notes
+    }
+  });
+}
+/** Everyone in the street. `dancing` holds the seconds each group has left to dance. `near` is the structure in close-up. */
+export function people(d: Record<StructureId, number>, dancing: Partial<Record<StructureId, number>>, t: number, near?: StructureId): number[] {
+  const g = mesh(), ACTS: Act[] = ['fan', 'bulb', 'yawn'];
+  (Object.keys(GROUPS) as StructureId[]).forEach((id, n) => GROUPS[id].forEach(([x, z], i) => person(g, x, 1, z, .5 + (i - 1) * .35, n * 2 + i, dancing[id] ? 'dance' : d[id] > .04 ? ACTS[(i + n) % 3] : 'idle', t)));
+  const by = near ?? 'cross', [x, z] = GROUPS[by][2];
+  chicken(g, x + .2, z + 1, !!dancing[by], t);
+  hut(g, d.school, !!dancing.school, t);
+  return g.v;
+}
+
 // Jeepneys, boats and the dust of a repair: the parts that move.
-export type Dust = { age: number; from: Vec; push: Vec; colour: number };
+export type Dust = { age: number; from: Vec; push: Vec; color: number };
 export const burst = (id: StructureId): Dust[] => Array.from({ length: 26 }, (_, i) => {
   const a = i * 2.4, [x, y, z] = AT[id];
-  return { age: -i * .012, from: [x + Math.cos(a) * 1.2, y - 1.4, z + Math.sin(a) * 1.2], push: [Math.cos(a) * 2.4, 2 + i % 4 * .7, Math.sin(a) * 2.4], colour: [0xffb81f, 0xffffff, 0xe3dfd3, 0x37b48f][i % 4] };
+  return { age: -i * .012, from: [x + Math.cos(a) * 1.2, y - 1.4, z + Math.sin(a) * 1.2], push: [Math.cos(a) * 2.4, 2 + i % 4 * .7, Math.sin(a) * 2.4], color: [0xffb81f, 0xffffff, 0xe3dfd3, 0x37b48f][i % 4] };
 });
-export type Car = { x: number; dir: 1 | -1; colour: number };
-export const cars = (): Car[] => [{ x: -15, dir: 1, colour: 0xe5402f }, { x: -11, dir: 1, colour: 0x2f7f86 }, { x: 6.6, dir: -1, colour: 0xf2c14b }, { x: 7.9, dir: -1, colour: 0x3e63c4 }];
+export type Car = { x: number; dir: 1 | -1; color: number };
+export const cars = (): Car[] => [{ x: -15, dir: 1, color: 0xe5402f }, { x: -11, dir: 1, color: 0x2f7f86 }, { x: 6.6, dir: -1, color: 0xf2c14b }, { x: 7.9, dir: -1, color: 0x3e63c4 }];
 
 /** Moves the cars and dust on by `dt` seconds. Cars wait at a broken bridge. */
 export function drive(list: Car[], dust: Dust[], dt: number, bridge: number) {
@@ -343,7 +411,7 @@ export function drive(list: Car[], dust: Dust[], dt: number, bridge: number) {
 export function moving(list: Car[], dust: Dust[], t: number): number[] {
   const g = mesh();
   for (const c of list) g.in(c.x, 1.07, 3 + c.dir * .45, c.dir > 0 ? 0 : Math.PI, () => {
-    g.box(-.1, .18, 0, 1.25, .5, .62, c.colour); g.box(-.15, .68, 0, 1.1, .1, .66, 0xf7f3e6); g.box(-.15, .46, 0, 1, .2, .65, GLASS, .8); g.box(.62, .18, 0, .36, .32, .56, 0xe8e8e8);
+    g.box(-.1, .18, 0, 1.25, .5, .62, c.color); g.box(-.15, .68, 0, 1.1, .1, .66, 0xf7f3e6); g.box(-.15, .46, 0, 1, .2, .65, GLASS, .8); g.box(.62, .18, 0, .36, .32, .56, 0xe8e8e8);
     for (const a of [-.45, .5]) for (const b of [-.3, .3]) g.box(a, 0, b, .26, .26, .1, 0x232829);
     for (const b of [-.18, .18]) g.box(.81, .3, b, .04, .1, .1, 0xfff2b0, 1);
   });
@@ -354,7 +422,7 @@ export function moving(list: Car[], dust: Dust[], t: number): number[] {
   }));
   for (const p of dust) {
     const a = Math.max(0, p.age), s = .42 * (1 - a / 1.1);
-    g.in(p.from[0] + p.push[0] * a, p.from[1] + p.push[1] * a - 2.4 * a * a, p.from[2] + p.push[2] * a, a * 4, () => g.box(0, 0, 0, s, s, s, p.colour), a * 3);
+    g.in(p.from[0] + p.push[0] * a, p.from[1] + p.push[1] * a - 2.4 * a * a, p.from[2] + p.push[2] * a, a * 4, () => g.box(0, 0, 0, s, s, s, p.color), a * 3);
   }
   return g.v;
 }

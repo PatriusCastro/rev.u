@@ -110,6 +110,7 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
 
 /* The town. A vertical swipe scrolls the page; the scene handles sideways drags and pinches. */
 .town { --pic: clamp(240px, 45svh, 440px); overflow: hidden; }
+@media (max-height: 680px) { .town { --pic: clamp(220px, 40svh, 440px); } } /* small phones: keeps the main button in view */
 .townwait { min-height: calc(clamp(240px, 45svh, 440px) + 72px); } /* holds the town's space, so nothing jumps when it appears */
 .townpic { position: relative; height: var(--pic); overflow: hidden; background: #0b4a55; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .townpic:focus-visible { outline-offset: -3px; outline-color: var(--color-amber); }
@@ -137,6 +138,13 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
 .towntags .mark { position: absolute; left: 0; top: 0; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); pointer-events: none; }
 .towntags .mark[hidden] { display: none; }
 .mark.right { color: var(--color-green); } .mark.miss { color: var(--color-red); } .mark.guess { color: var(--color-amber-ink); }
+/* A resident and one line. The height is held, because the line fills in on the device. */
+.says { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 64px; }
+.says svg { width: 64px; height: 64px; border-radius: 14px; display: block; } .says p { margin: 0; padding: 0; } .says q { display: block; font-size: 15px; line-height: 1.35; quotes: "\201C" "\201D"; min-height: 1.35em; }
+.place { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; } .place b { font-weight: 600; }
+.townans .says { padding: 0 16px 14px; }
+.townnote { padding: 16px 18px; background: var(--color-amber-soft); color: var(--color-amber-ink); box-shadow: none; } .townnote .sub { color: inherit; } .townnote p { margin: 4px 0 0; font-size: 18px; line-height: 1.4; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
+.townline { display: block; margin-top: 4px; color: var(--color-ink); font-weight: 600; }
 .townfoot { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
 .townfoot .hrow { flex-wrap: wrap; }
 
@@ -265,7 +273,7 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
 .reader { flex: 1; min-height: 0; width: 100%; border: 0; border-radius: 20px; background: var(--color-surface); box-shadow: var(--shadow-card); }
 
 @media (min-width: 600px) {
-  /* Tablets keep the phone's bottom bar, centred instead of stretched. */
+  /* Tablets keep the phone's bottom bar, centered instead of stretched. */
   .nav { justify-self: center; width: 520px; max-width: calc(100% - 24px); }
   :root { --gut: 28px; } .vh { padding-top: 28px; } .scroll { padding-block: 24px; }
   .cards { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
@@ -292,7 +300,7 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
   .cols { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; }
   .solve { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
 }
-/* Laptop: a labelled sidebar on the edge. Tablets keep the bottom bar. */
+/* Laptop: a labeled sidebar on the edge. Tablets keep the bottom bar. */
 @media (min-width: 1100px) {
   .pa { grid-template-rows: minmax(0, 1fr); grid-template-columns: auto minmax(0, 1fr); }
   .view { grid-column: 2; grid-row: 1; }
@@ -365,7 +373,7 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
 @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 
-/* One centred page column. Header and content share it, so titles line up with what is below them.
+/* One centered page column. Header and content share it, so titles line up with what is below them.
    The padding grows instead of the content shrinking, so the scrollbar stays at the window edge. */
 :root { --page: 1120px; --gut: 20px; }
 .view:has(.scroll > .narrow) { --page: 680px; }
@@ -393,7 +401,7 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
 .check input { width: 20px; height: 20px; margin: 0; accent-color: var(--color-green); }
 .form > .check { margin: -8px 0; }
 
-/* Confirm sheet: slides up from the bottom on a phone, a centred card on larger screens. */
+/* Confirm sheet: slides up from the bottom on a phone, a centered card on larger screens. */
 .sheet { width: 100%; max-width: 100%; margin: auto auto 0; padding: 0; border: 0; border-radius: 24px 24px 0 0; background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-float); }
 .sheet[open] { animation: rise .25s var(--ease); }
 .sheet::backdrop { background: rgba(16, 35, 29, .45); }

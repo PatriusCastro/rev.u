@@ -1,7 +1,7 @@
 topic: transportation/traffic
 title: Spacing from flow and speed
 answer: A
-hint: Get the density from $q = kv$ first, then turn vehicles per kilometre into metres per vehicle.
+hint: Get the density from $q = kv$ first, then turn vehicles per kilometer into meters per vehicle.
 
 A counting station on a lane of SLEX records a flow of 1800 veh/h. The space mean speed of the same stream is 72 km/h. What is the average spacing between vehicles?
 

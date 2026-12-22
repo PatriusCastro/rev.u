@@ -138,8 +138,43 @@ const PARTS = {
     const page = await reviewer('mock'); await page.home();
     await page.goto(BASE + '/subjects/math'); await page.click('text=Take a mock exam'); await page.waitForURL('**/attempt/**');
     await page.click('.opts button >> nth=0'); await page.click('button:has-text("Save and next")'); await page.waitForSelector('h1:has-text("Mock exam 2 of")');
-    check('a mock exam shows no map', await page.locator('.townans').count() === 0);
+    check('a mock exam shows no map and no residents', await page.locator('.townans, .says').count() === 0);
     await page.home(); check('an open mock changes nothing in the town', (await page.labels()).every((l) => l.endsWith('nothing due')));
+  },
+  async 'residents and notes'() {
+    const page = await reviewer('notes', { 'structural/timber': 2 }); await page.home();
+    const said = async (at = '.says') => { await page.waitForFunction((q) => document.querySelector(q + ' q')?.textContent, at); return page.textContent(at + ' p'); };
+    const first = await said(); await page.screenshot({ path: shots + 'res-today-dark.png' });
+    check('one resident on Today, from the structure with repeats due', await page.locator('.says').count() === 1 && first.startsWith('Tita Luz, innkeeper'), first);
+    await page.home(); const second = await said(); check('the next visit has another line', second !== first && second.startsWith('Tita Luz'), second);
+    await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**');
+    check('the resident is on the problem', (await said()).startsWith('Tita Luz'));
+    check('the problem names its place and why it is there', await page.innerText('.place b') === 'Seaside inn' && await page.innerText('.place .sub') === 'Its timber posts and joists'); await page.screenshot({ path: shots + 'res-problem.png' });
+    await answer(page, true); const after = await said('.townans .says'); check('and has a line after the answer', after.startsWith('Tita Luz'), after);
+    await page.waitForTimeout(1300); await page.screenshot({ path: shots + 'res-answer.png' });
+    await page.click('.next'); await page.waitForSelector('.townans', { state: 'detached' }); await answer(page, true); const again = await said('.townans .says');
+    check('two answers in a row get different lines', again !== after, again);
+    await page.click('.next'); await page.waitForSelector('.townline');
+    check('the summary counts homes from the real state', await page.textContent('.townline') === 'The inn holds, and 1 home has light again.', await page.textContent('.townline')); await page.screenshot({ path: shots + 'res-summary.png' });
+    await page.home(); check('all done, no note', (await page.textContent('.townfoot')).includes('Every light is on. Nothing is due until tomorrow.') && await page.locator('.townnote').count() === 0);
+    await rest('town_notes', 'POST', [{ user_id: page.uid, body: 'Second note', created_at: '2026-12-02T00:00:00Z' }]); await rest('town_notes', 'POST', [{ user_id: page.uid, body: 'First note, <b>as typed</b>', created_at: '2026-12-01T00:00:00Z' }]);
+    await page.home(); check('the oldest note shows, as plain text', (await page.textContent('.townnote p')) === 'First note, <b>as typed</b>'); await page.waitForTimeout(700); await page.screenshot({ path: shots + 'res-note.png' });
+    const saved = await rest(`town_notes?select=body,shown_at&user_id=eq.${page.uid}&order=created_at`); check('only that note is marked shown', !!saved[0].shown_at && !saved[1].shown_at);
+    await page.home(); check('the same note stays for the day', (await page.textContent('.townnote p')).startsWith('First note'));
+    await page.click('text=Hide the town'); await page.waitForSelector('text=Show the town'); check('hiding the town hides residents, not the note', await page.locator('.says').count() === 0 && await page.isVisible('.townnote'));
+    check('no page errors', page.errors.length === 0, page.errors.join('; '));
+    const other = await reviewer('nonote', { 'structural/timber': 1 }); await rest('town_notes', 'POST', [{ user_id: other.uid, body: 'Not yet' }]);
+    await other.home(); check('no note while repeats are due', await other.locator('.townnote').count() === 0);
+    await other.click('text=Start repeats'); await other.waitForURL('**/attempt/**'); await answer(other, false); await other.click('.next'); await other.waitForSelector('.townline');
+    check('a missed set is told kindly', await other.textContent('.townline') === 'The inn is resting. Its home has candles until tomorrow.', await other.textContent('.townline'));
+    await other.home(); check('a note shows even when some were missed', await other.isVisible('.townnote'));
+  },
+  async 'a set walks the town'() {
+    const page = await reviewer('walk', { 'structural/timber': 1, 'hydraulics/dams-hydrology': 2, 'structural/analysis': 1, 'hydraulics/hydrodynamics': 1 }); await page.home();
+    await page.waitForFunction(() => document.querySelector('.says q')?.textContent); const host = await page.innerText('.says .sub');
+    await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**'); const places = [], first = await page.innerText('.says .sub');
+    for (let i = 0; i < 5; i++) { places.push(await page.innerText('.place b')); if (i === 4) break; await answer(page, true); await page.click('.next'); await page.waitForSelector('.townans', { state: 'detached' }); }
+    check('one structure at a time, most due first', places.join() === 'Gravity dam,Gravity dam,Gravity dam,Steel bridge,Seaside inn', places.join()); check('the set starts with the resident from Today', host === first, host);
   },
   async 'zoom buttons'() {
     const page = await reviewer('zoom', DUE); await page.home(); await page.waitForTimeout(400);
@@ -159,7 +194,7 @@ const PARTS = {
     for (let i = 0; i < 9; i++) { await page.keyboard.press('Tab'); names.push(await page.evaluate(() => document.activeElement.getAttribute('aria-label'))); }
     check('Tab reaches all nine structures', new Set(names).size === 9 && names.every((n) => /due$/.test(n)));
     await page.focus('.towntags button[aria-label^="School"]'); await page.keyboard.press('Enter');
-    check('Enter on a sound structure shows its name, accuracy and practice', /School.*Not started yet.*Practise /.test(await page.textContent('.towninfo')), await page.textContent('.towninfo'));
+    check('Enter on a sound structure shows its name, accuracy and practice', /School.*Not started yet.*Practice /.test(await page.textContent('.towninfo')), await page.textContent('.towninfo'));
     await page.screenshot({ path: shots + 'town-info.png' });
     await page.keyboard.press('Escape'); check('Escape closes it', await page.locator('.towninfo:not(:empty)').count() === 0);
     await page.keyboard.press('Enter'); await page.click('.towninfo .btn'); await page.waitForURL('**/attempt/**');

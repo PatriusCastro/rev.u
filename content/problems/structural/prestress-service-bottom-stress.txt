@@ -1,9 +1,9 @@
 topic: structural/prestressed
-title: Bottom fibre stress at service
+title: Bottom fiber stress at service
 answer: C
 hint: Use the effective force, and remember the eccentric prestress compresses the bottom while the load stretches it.
 
-A precast bridge beam is 400 mm wide and 800 mm deep and spans 14 m, simply supported. The initial prestress is 2400 kN with 20% total losses, and the tendon is 280 mm below the centroid throughout. Concrete weighs 24 kN/m³, and the superimposed service load is 18 kN/m. Take compression as negative. Find the bottom fibre stress at midspan under full service load.
+A precast bridge beam is 400 mm wide and 800 mm deep and spans 14 m, simply supported. The initial prestress is 2400 kN with 20% total losses, and the tendon is 280 mm below the centroid throughout. Concrete weighs 24 kN/m³, and the superimposed service load is 18 kN/m. Take compression as negative. Find the bottom fiber stress at midspan under full service load.
 
 A. 8.50 MPa compression    B. 8.74 MPa tension    C. 3.85 MPa compression    D. 8.26 MPa compression
 

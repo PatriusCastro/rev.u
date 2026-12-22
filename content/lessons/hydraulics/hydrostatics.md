@@ -24,7 +24,7 @@ $$p_A - p_B = R(\gamma_m - \gamma_f)$$
 ## Force on a plane surface
 $$F = \gamma \bar{h} A$$
 
-$\bar{h}$ is the depth of the centroid. Measured along the plane from the surface line, the centre of pressure lies below the centroid by
+$\bar{h}$ is the depth of the centroid. Measured along the plane from the surface line, the center of pressure lies below the centroid by
 
 $$e = \dfrac{I_g}{A\bar{y}}$$
 
@@ -47,11 +47,11 @@ $$BM = \dfrac{I}{V_{sub}} \qquad GM = BM - BG$$
 $I$ is the second moment of the waterline area about the tilting axis. $GM > 0$ is stable.
 
 ## Worked example
-A vertical square gate 2 m by 2 m has its top edge 1 m below the water surface. Find the force and the depth of the centre of pressure.
+A vertical square gate 2 m by 2 m has its top edge 1 m below the water surface. Find the force and the depth of the center of pressure.
 
 - $\bar{h} = 1 + 1 = 2$ m and $A = 4$ m².
 - $F = 9.81(2)(4) = 78.48$ kN.
-- $e = \dfrac{2(2^3)/12}{4(2)} = 0.167$ m, so the centre of pressure is 2.167 m deep.
+- $e = \dfrac{2(2^3)/12}{4(2)} = 0.167$ m, so the center of pressure is 2.167 m deep.
 
 ## Common slips
 - Using the depth of the top or bottom edge instead of the centroid in $F = \gamma\bar{h}A$.

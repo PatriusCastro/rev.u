@@ -1,7 +1,6 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createBrowserClient } from '@supabase/ssr';
 import { FileText, Upload as UploadIcon } from 'lucide-react';
 import { recordDocument } from '@/app/actions';
 import { ic } from './ui';
@@ -22,7 +21,10 @@ export function Upload({ userId, topics }: { userId: string; topics: { id: strin
     if (file.type !== 'application/pdf') return setMsg('Only PDF files can be added.');
     if (file.size > MAX_MB * 1024 * 1024) return setMsg(`That file is over ${MAX_MB} MB.`);
     setBusy(true); setMsg(null);
-    const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+    // Loaded on the first upload, so opening the library stays light.
+    const ssr = await import('@supabase/ssr').catch(() => null);
+    if (!ssr) { setBusy(false); return setMsg('The upload could not start. Check your connection and try again.'); }
+    const supabase = ssr.createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
     const path = `${userId}/${crypto.randomUUID()}.pdf`;
     const { error } = await supabase.storage.from('library').upload(path, file, { contentType: 'application/pdf' });
     const res = error ? { error: /row-level security/i.test(error.message) ? 'Your library is full (200 MB). Delete a file to add more.' : error.message }

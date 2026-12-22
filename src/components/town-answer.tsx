@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, CircleHelp, X } from 'lucide-react';
 import type { Light, Result, StructureId, outcomes } from '@/lib/town';
 import type { Scene } from './town-scene';
+import { Says } from './resident';
 import { Zoom } from './town';
 import { ic } from './ui';
 
@@ -69,6 +70,7 @@ export function TownAnswer({ town, result }: { town: TownOutcome; result: Result
         </div>
       )}
       <p role="status"><b className="t">{town.name}</b><span className="sub">{line(result, town.after[result])}</span></p>
+      <Says id={town.id} mood={result} />
     </div>
   );
 }

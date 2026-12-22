@@ -1,7 +1,7 @@
 topic: hydraulics/dams-hydrology
 title: Runoff volume into a reservoir
 answer: A
-hint: Only the rainfall excess runs off. Convert the depth to metres and the area to square metres.
+hint: Only the rainfall excess runs off. Convert the depth to meters and the area to square meters.
 
 A storm drops 65 mm of rain over a 2.8 km² catchment that feeds a small reservoir in Iloilo. Infiltration and other losses during the storm total 23 mm. Assuming all of the rainfall excess reaches the reservoir, find the runoff volume.
 

@@ -1,6 +1,6 @@
 # Button
 
-The action control. Buttons are pill-shaped, 48px tall and labelled with what happens when pressed.
+The action control. Buttons are pill-shaped, 48px tall and labeled with what happens when pressed.
 
 ## Variants
 

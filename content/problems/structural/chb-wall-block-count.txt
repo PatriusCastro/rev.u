@@ -3,7 +3,7 @@ title: Hollow blocks for a wall with openings
 answer: A
 hint: Count blocks on the net wall area. Deduct every opening before multiplying.
 
-A concrete hollow block wall is 8 m long and 3 m high. It has one door opening 0.9 m wide by 2.1 m high and one window opening 1.2 m wide by 1.0 m high. Take 12.5 hollow blocks per square metre of wall. How many blocks are needed?
+A concrete hollow block wall is 8 m long and 3 m high. It has one door opening 0.9 m wide by 2.1 m high and one window opening 1.2 m wide by 1.0 m high. Take 12.5 hollow blocks per square meter of wall. How many blocks are needed?
 
 A. 262 blocks    B. 300 blocks    C. 277 blocks    D. 210 blocks
 

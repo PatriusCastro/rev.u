@@ -47,7 +47,7 @@ Upward flow makes the effective stress zero when
 
 $$i_{cr} = \dfrac{\gamma'}{\gamma_w} = \dfrac{G_s - 1}{1+e}$$
 
-For a flow net, the seepage per metre of length is
+For a flow net, the seepage per meter of length is
 
 $$q = kH\dfrac{N_f}{N_d}$$
 

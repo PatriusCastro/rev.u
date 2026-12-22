@@ -1,13 +1,13 @@
-// Draws the town with WebGL 2: one shadow pass, one colour pass. Loaded by town.tsx after the first paint.
+// Draws the town with WebGL 2: one shadow pass, one color pass. Loaded by town.tsx after the first paint.
 import type { StructureId } from '@/lib/town';
-import { AT, VERTEX, blend, burst, cars, drive, mix, moving, structure, world, type Dust } from '@/lib/town-mesh';
+import { AT, VERTEX, blend, burst, cars, drive, mix, moving, people, structure, world, type Dust } from '@/lib/town-mesh';
 
 type Damage = Record<StructureId, number>;
 type Options = { damage: Damage; seen: number; tags: Record<string, HTMLElement | null>; onPick?: (id: StructureId) => void; /** Shows one structure up close, with no controls along the top. */ focus?: StructureId };
 export type Scene = NonNullable<ReturnType<typeof createTown>>;
 
 const IDS = Object.keys(AT) as StructureId[];
-const IDLE_MS = 32; // idle drawing stays at 30 frames a second or less
+const IDLE_MS = 48, DANCE_MS = 32; // at rest the town draws 20 times a second, and 30 while someone dances
 const HOME = { angle: .52, pitch: .62, zoom: 1, x: 0, z: -1 }, PLAN = { ...HOME, angle: 0, pitch: 1.5707 };
 const SHADOW = 2048;
 
@@ -38,8 +38,8 @@ function program(gl: WebGL2RenderingContext, vertex: string, fragment: string) {
 }
 
 function renderer(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
-  const depth = program(gl, SHADOW_VERTEX, 'void main(){}'), colour = program(gl, VERTEX_SHADER, FRAGMENT_SHADER);
-  const [R, U, B, T, V, N] = ['R', 'U', 'B', 'T', 'V', 'N'].map((n) => gl.getUniformLocation(colour, n));
+  const depth = program(gl, SHADOW_VERTEX, 'void main(){}'), color = program(gl, VERTEX_SHADER, FRAGMENT_SHADER);
+  const [R, U, B, T, V, N] = ['R', 'U', 'B', 'T', 'V', 'N'].map((n) => gl.getUniformLocation(color, n));
   const texture = gl.createTexture(), frame = gl.createFramebuffer();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SHADOW, SHADOW, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
@@ -67,13 +67,13 @@ function renderer(canvas: HTMLCanvasElement, gl: WebGL2RenderingContext) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.viewport(0, 0, SHADOW, SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(depth); all();
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
       const [r, g, b] = blend(0x127a80, 0x062b35, night);
-      gl.clearColor(r, g, b, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(colour);
+      gl.clearColor(r, g, b, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(color);
       gl.uniform3fv(R, basis.r); gl.uniform3fv(U, basis.u); gl.uniform3fv(B, basis.b); gl.uniform3fv(T, basis.t); gl.uniform4fv(V, view); gl.uniform1f(N, night);
       all();
     },
     free() {
       for (const p of parts.values()) { gl.deleteVertexArray(p.array); gl.deleteBuffer(p.buffer); }
-      gl.deleteTexture(texture); gl.deleteFramebuffer(frame); gl.deleteProgram(depth); gl.deleteProgram(colour);
+      gl.deleteTexture(texture); gl.deleteFramebuffer(frame); gl.deleteProgram(depth); gl.deleteProgram(color);
       gl.getExtension('WEBGL_lose_context')?.loseContext(); // phones allow only a few live contexts
     },
   };
@@ -89,9 +89,9 @@ export function createTown(onLost: () => void) {
 
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const off = new AbortController(), on = { signal: off.signal };
-  const fleet = cars(), dust: Dust[] = [], pointers = new Map<number, [number, number]>();
-  let host: HTMLElement | null = null, o: Options, plan = false, visible = true, raf = 0, last = 0, drawn = 0, moved = 0;
-  let damage: Damage, night = 0, scale = 1, basis = { r: [1, 0, 0], u: [0, 1, 0], b: [0, 0, 1], t: [0, 1.5, 0] }, centre = [0, 0];
+  const fleet = cars(), dust: Dust[] = [], dancing: Partial<Record<StructureId, number>> = {}, pointers = new Map<number, [number, number]>();
+  let host: HTMLElement | null = null, o: Options, plan = false, visible = true, raf = 0, last = 0, drawn = 0, moved = 0, posed = -1, placed = '';
+  let damage: Damage, night = 0, scale = 1, basis = { r: [1, 0, 0], u: [0, 1, 0], b: [0, 0, 1], t: [0, 1.5, 0] }, center = [0, 0];
   const want = { ...HOME }, cam = { ...HOME };
   const target = () => (IDS.some((id) => o.damage[id] > 0) ? .58 : .9); // dusk while something is due, night once every lamp is on
 
@@ -102,16 +102,19 @@ export function createTown(onLost: () => void) {
     const ca = Math.cos(a), sa = Math.sin(a), cp = Math.cos(p), sp = Math.sin(p);
     basis = { r: [ca, 0, -sa], u: [-sp * sa, cp, -sp * ca], b: [sa * cp, sp, ca * cp], t: [cam.x, 1.5, cam.z] };
     scale = Math.min(w / 41, (h - top()) / (plan ? 41 : 30)) * cam.zoom;
-    centre = [w / 2, h / 2 + top() / 2];
-    return [scale * 2 / w, scale * 2 / h, 0, 1 - centre[1] / h * 2];
+    center = [w / 2, h / 2 + top() / 2];
+    return [scale * 2 / w, scale * 2 / h, 0, 1 - center[1] / h * 2];
   }
   const project = (p: number[]) => {
     const q = p.map((v, i) => v - basis.t[i]), dot = (a: number[]) => a[0] * q[0] + a[1] * q[1] + a[2] * q[2];
-    return [centre[0] + dot(basis.r) * scale, centre[1] - dot(basis.u) * scale];
+    return [center[0] + dot(basis.r) * scale, center[1] - dot(basis.u) * scale];
   };
   /** Puts each marker over its structure, then pushes apart any that would share a tap area. */
   function placeTags() {
-    const w = host!.clientWidth, h = host!.clientHeight, at = IDS.map((id) => project(AT[id]));
+    const w = host!.clientWidth, h = host!.clientHeight, view = [w, h, scale, cam.angle, cam.pitch, cam.x, cam.z].map((n) => n.toFixed(4)).join();
+    if (view === placed) return; // the view has not moved, so neither have they
+    placed = view;
+    const at = IDS.map((id) => project(AT[id]));
     for (let k = 0; k < 14; k++) {
       for (let i = 0; i < at.length; i++) for (let j = 0; j < i; j++) {
         const dx = at[i][0] - at[j][0], dy = at[i][1] - at[j][1], gap = Math.hypot(dx, dy) || 1, push = (46 - gap) / 2;
@@ -126,9 +129,12 @@ export function createTown(onLost: () => void) {
     const calm = motion.matches, t = calm ? 0 : ms / 1000, ease = (rate: number) => (calm ? 1 : 1 - Math.exp(-dt * rate));
     for (const k of ['angle', 'pitch', 'zoom', 'x', 'z'] as const) cam[k] = mix(cam[k], want[k], ease(5));
     night = mix(night, target(), ease(1.6));
+    for (const id of IDS) if (dancing[id] && (dancing[id] -= dt) <= 0) { delete dancing[id]; posed = -1; }
+    // Residents and the dam's leaks move about 10 times a second, which is plenty for fanning and yawning, and every frame when someone dances.
+    const pose = calm || posed < 0 || t - posed > .08 || Object.keys(dancing).length > 0;
     for (const id of IDS) {
       const goal = o.damage[id], still = damage[id] === goal;
-      if (still && !(id === 'dam' && goal > .04 && !calm)) continue; // the dam's leaks keep moving
+      if (still && !(id === 'dam' && goal > .04 && !calm && pose)) continue; // the dam's leaks keep moving
       damage[id] = mix(damage[id], goal, ease(2.6));
       if (Math.abs(damage[id] - goal) < .004) damage[id] = goal;
       paint.upload(id, structure(id, damage[id], t, o.seen));
@@ -136,6 +142,7 @@ export function createTown(onLost: () => void) {
     lastDamage = { ...damage };
     if (!calm) drive(fleet, dust, dt, damage.bridge);
     paint.upload('moving', moving(fleet, dust, t));
+    if (pose) { paint.upload('people', people(o.damage, dancing, t, o.focus)); posed = t; }
     const view = lens(); // sets the basis too
     paint.draw(basis, view, night);
     placeTags();
@@ -144,8 +151,8 @@ export function createTown(onLost: () => void) {
   const busy = () => pointers.size > 0 || dust.length > 0 || IDS.some((id) => damage[id] !== o.damage[id]) || Math.abs(cam.zoom - want.zoom) + Math.abs(cam.angle - want.angle) + Math.abs(cam.pitch - want.pitch) > .004;
   function frame(ms: number) {
     raf = 0;
-    if (motion.matches || busy() || ms - drawn >= IDLE_MS) {
-      render(ms, last ? Math.min(.05, (ms - last) / 1000) : 0);
+    if (motion.matches || busy() || ms - drawn >= (Object.keys(dancing).length ? DANCE_MS : IDLE_MS)) {
+      render(ms, last ? Math.min(.1, (ms - last) / 1000) : 0);
       last = drawn = ms;
     }
     if (!motion.matches) wake(); // reduced motion: one still frame until something changes
@@ -160,6 +167,8 @@ export function createTown(onLost: () => void) {
   const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; last = 0; wake(); });
   const sized = new ResizeObserver(resize);
 
+  /** The residents of a structure dance for a few seconds. Not under reduced motion. */
+  const cheer = (id: StructureId) => { if (!motion.matches) dancing[id] = 3; };
   const zoomBy = (k: number) => { want.zoom = Math.min(3, Math.max(1, want.zoom * k)); pan(0, 0); wake(); };
   /** Moves the view by screen pixels. Only a zoomed-in town can move, so it never gets lost. */
   function pan(dx: number, dy: number) {
@@ -216,11 +225,12 @@ export function createTown(onLost: () => void) {
       for (const id of IDS) {
         paint.upload(id, structure(id, damage[id], 0, o.seen));
         if (!motion.matches && damage[id] - o.damage[id] > .05) dust.push(...burst(id));
+        if (damage[id] > 0 && !o.damage[id]) cheer(id);
       }
       host.prepend(canvas); resize(); seen.observe(host); sized.observe(host); wake();
     },
-    celebrate(id: StructureId) { if (!motion.matches) { dust.push(...burst(id)); wake(); } },
-    update(next: Pick<Options, 'damage' | 'seen'>) { o = { ...o, ...next }; wake(); },
+    celebrate(id: StructureId) { if (!motion.matches) { dust.push(...burst(id)); cheer(id); wake(); } },
+    update(next: Pick<Options, 'damage' | 'seen'>) { posed = -1; for (const id of IDS) if (o.damage[id] > 0 && !next.damage[id]) cheer(id); o = { ...o, ...next }; wake(); },
     setPlan(on: boolean) { plan = on; Object.assign(want, on ? PLAN : HOME); wake(); },
     turn(by: number) { if (!plan) want.angle += by; wake(); },
     zoomBy,

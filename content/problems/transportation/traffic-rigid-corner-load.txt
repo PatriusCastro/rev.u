@@ -1,7 +1,7 @@
 topic: transportation/traffic
 title: Concrete slab for a corner load
 answer: A
-hint: Keep the load in newtons and the stress in MPa, so the thickness comes out in millimetres.
+hint: Keep the load in newtons and the stress in MPa, so the thickness comes out in millimeters.
 
 A concrete pavement for a port access road must carry a wheel load of 60 kN at a slab corner. The allowable flexural stress of the concrete is 2.4 MPa. Using the corner load formula $t = \sqrt{\dfrac{3W}{f}}$, find the required slab thickness.
 

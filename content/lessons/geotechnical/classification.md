@@ -26,7 +26,7 @@ $$GI = (F - 35)[0.2 + 0.005(LL - 40)] + 0.01(F - 15)(PI - 10)$$
 Round to a whole number. A negative result is taken as 0. A higher GI means a poorer subgrade.
 
 ## Proctor test
-Weigh the wet soil in a mould of known volume, then dry a sample for water content.
+Weigh the wet soil in a mold of known volume, then dry a sample for water content.
 
 $$\rho = \dfrac{m}{V} \qquad \rho_d = \dfrac{\rho}{1+w} \qquad \gamma_d = \rho_d\, g$$
 
@@ -47,7 +47,7 @@ Below the shrinkage limit, drying no longer reduces volume. From a wet pat (mass
 $$SL = \dfrac{(m_1 - m_2) - (V_1 - V_2)\rho_w}{m_2} \times 100\%$$
 
 ## Worked example
-A 944 cm³ Proctor mould holds 1.920 kg of wet soil at $w = 10.5\%$. Use $g = 9.81$ m/s² and $G_s = 2.70$.
+A 944 cm³ Proctor mold holds 1.920 kg of wet soil at $w = 10.5\%$. Use $g = 9.81$ m/s² and $G_s = 2.70$.
 
 - $\rho = 1920/944 = 2.034$ g/cm³
 - $\rho_d = 2.034/1.105 = 1.841$ g/cm³, so $\gamma_d = 1.841(9.81) = 18.06$ kN/m³

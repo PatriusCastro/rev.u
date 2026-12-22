@@ -8,7 +8,7 @@ A parallelogram has sides 10 cm and 6 cm, and one of its angles is 70°. Find th
 A. 9.74 cm    B. 11.66 cm    C. 13.31 cm    D. 16.00 cm
 
 ## Solution
-Neighbouring angles of a parallelogram add to 180°, so the other angle is 110°. The longer diagonal is opposite the 110° angle.
+Neighboring angles of a parallelogram add to 180°, so the other angle is 110°. The longer diagonal is opposite the 110° angle.
 ---
 Cosine law: $d^2 = 10^2 + 6^2 - 2(10)(6)\cos 110° = 136 - 120(-0.3420) = 177.04$.
 ---

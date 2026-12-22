@@ -5,7 +5,7 @@ minutes: 14
 order: 6
 
 ## Gravity dam forces
-Work per metre length of dam. For a dam with a vertical upstream face, top width $a$, base $B$ and height $H$, split the concrete into a rectangle and a triangle. Concrete weighs about 23.5 kN/m³ unless given.
+Work per meter length of dam. For a dam with a vertical upstream face, top width $a$, base $B$ and height $H$, split the concrete into a rectangle and a triangle. Concrete weighs about 23.5 kN/m³ unless given.
 
 - Rectangle: $W_1 = \gamma_c aH$, arm from the toe $B - \tfrac{a}{2}$.
 - Triangle: $W_2 = \tfrac{1}{2}\gamma_c (B - a)H$, arm from the toe $\tfrac{2}{3}(B - a)$.
@@ -20,7 +20,7 @@ $$FS_{sliding} = \dfrac{\mu R_y}{P}, \qquad FS_{overturning} = \dfrac{\Sigma M_R
 Take moments about the toe. Weights resist; thrust and uplift overturn.
 
 ## Resultant and foundation pressure
-Distance of the resultant from the toe and its eccentricity from the base centre:
+Distance of the resultant from the toe and its eccentricity from the base center:
 
 $$\bar{x} = \dfrac{\Sigma M_R - \Sigma M_O}{R_y}, \qquad e = \dfrac{B}{2} - \bar{x}$$
 

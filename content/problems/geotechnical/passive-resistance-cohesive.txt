@@ -3,7 +3,7 @@ title: Passive resistance in a c-φ soil
 answer: A
 hint: Cohesion adds a rectangular block to the passive pressure. Check its coefficient.
 
-The soil in front of an anchor wall is 3 m deep, with $\gamma = 17.5$ kN/m³, $c = 10$ kPa and $\phi = 25°$. The surface is level and the wall is smooth. Using Rankine's theory, find the total passive resistance per metre of wall.
+The soil in front of an anchor wall is 3 m deep, with $\gamma = 17.5$ kN/m³, $c = 10$ kPa and $\phi = 25°$. The surface is level and the wall is smooth. Using Rankine's theory, find the total passive resistance per meter of wall.
 
 A. 288.2 kN/m    B. 194.0 kN/m    C. 241.1 kN/m    D. 341.9 kN/m
 

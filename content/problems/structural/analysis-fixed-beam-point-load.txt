@@ -1,7 +1,7 @@
 topic: structural/analysis
 title: End moment of a fixed beam with a point load
 answer: D
-hint: Both ends are fixed and the load is at the centre. Use the fixed-end moment for that case.
+hint: Both ends are fixed and the load is at the center. Use the fixed-end moment for that case.
 
 A steel beam spans 7.2 m between two columns and both ends are rigidly fixed. A 90 kN equipment load acts at midspan. Ignore the self-weight of the beam. EI is constant. Find the fixed-end moment.
 

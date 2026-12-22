@@ -13,7 +13,7 @@ order: 6
 A ladder sliding down a wall: $x^2 + y^2 = L^2$ gives $x\dfrac{dx}{dt} + y\dfrac{dy}{dt} = 0$. A plane passing over a radar works the same way, with its altitude fixed.
 
 ## Maxima and minima
-1. Write the quantity to optimise in terms of the variables.
+1. Write the quantity to optimize in terms of the variables.
 2. Use the constraint (fixed perimeter, fixed area, fixed sheet size) to leave one variable.
 3. Set the derivative to zero and solve.
 4. Check the answer lies in the allowed range, and the endpoints if the range is closed.
@@ -31,7 +31,7 @@ Use $\rho = 1000$ kg/m³ and $g = 9.81$ m/s², so $\rho g = 9810$ N/m³.
 ## Area, centroid and distance
 - Area between curves: $A = \int_a^b (y_{top} - y_{bottom})\,dx$, with $a$ and $b$ where the curves meet.
 - Centroid: $\bar{x} = \dfrac{1}{A}\int x\,(y_{top} - y_{bottom})\,dx$ and $\bar{y} = \dfrac{1}{A}\int \tfrac{1}{2}\left(y_{top}^2 - y_{bottom}^2\right)dx$.
-- Distance travelled: $\int |v(t)|\,dt$. Split the interval where $v$ changes sign. Without the absolute value you get displacement.
+- Distance traveled: $\int |v(t)|\,dt$. Split the interval where $v$ changes sign. Without the absolute value you get displacement.
 
 ## Worked example
 A farmer fences a rectangular plot along a straight river with 240 m of fence. The river side needs no fence. Find the largest area.

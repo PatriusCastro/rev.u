@@ -6,7 +6,7 @@ import { revoke, savedAccounts, writeSaved } from '@/lib/saved';
 import { revalidatePath } from 'next/cache';
 import { dayOf } from '@/lib/schedule';
 import { sweepIds } from '@/lib/data';
-import { STRUCTURES } from '@/lib/town';
+import { STRUCTURES, inTownOrder } from '@/lib/town';
 import { inline } from '@/lib/math';
 import { checkProblem } from '@/lib/content';
 
@@ -194,7 +194,8 @@ export async function startRepeats() {
   const { supabase } = await session();
   // The inner join drops problems the reviewer can no longer see, as the notebook does.
   const { data } = await supabase.from('repeats').select('question_id, questions!inner(topic_id)').is('cleared_at', null).lte('due', dayOf()).order('due');
-  await startAttempt('repeat', (data ?? []).map((r) => r.question_id));
+  const due = (data ?? []).map((r) => ({ id: r.question_id as string, topic: (r.questions as unknown as { topic_id: string }).topic_id }));
+  await startAttempt('repeat', inTownOrder(due).map((r) => r.id));
 }
 
 /** The due repeats of one structure in the town. */
@@ -263,6 +264,12 @@ export async function submitAnswer(attemptId: string, questionId: string, choice
     : data.moved ? `Correct. It comes back in ${data.stage} days.`
     : 'Correct.';
   return { correct: data.correct, answer: data.answer, steps: (data.steps as string[]).map(inline), stage: data.stage, message };
+}
+
+/** The one thing a recipient can change about a note. */
+export async function markNote(id: string) {
+  const { supabase } = await session();
+  await supabase.from('town_notes').update({ shown_at: new Date().toISOString() }).eq('id', id).is('shown_at', null);
 }
 
 export async function finishAttempt(attemptId: string) {

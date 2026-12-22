@@ -4,11 +4,12 @@ import { redirect } from 'next/navigation';
 import { ArrowRight, BookOpen, CheckCheck, ChevronRight, CircleCheck, Clock, Flame, Map as MapIcon, Pencil } from 'lucide-react';
 import { Submit } from '@/components/submit';
 import { session } from '@/lib/supabase';
-import { sweepIds, topicStats, townState, townStructures } from '@/lib/data';
+import { sweepIds, topicStats, townNote, townState, townStructures } from '@/lib/data';
 import { rankTopics, dailyTarget, streak, weekDays, MIN_ANSWERS } from '@/lib/plan';
 import { dayOf, addDays, daysBetween } from '@/lib/schedule';
 import { setTown, startPractice, startRepeats, startSweep } from '@/app/actions';
 import { Town } from '@/components/town';
+import { TownNote } from '@/components/town-note';
 import { SignOut } from '@/components/sign-out';
 import { AreaIcon, Ring, ic } from '@/components/ui';
 
@@ -34,12 +35,13 @@ function StartStop({ n, action, main, tile, title, sub, button }: { n: number; a
 export default async function Today() {
   const { supabase } = await session();
   const today = dayOf();
-  const [{ data: profile }, { data: due }, { data: recent }, { data: open }, data] = await Promise.all([
+  const [{ data: profile }, { data: due }, { data: recent }, { data: open }, data, town] = await Promise.all([
     supabase.from('profiles').select('exam_date').single(),
     supabase.from('repeats').select('question_id, interval, questions!inner(topic_id)').is('cleared_at', null).lte('due', today),
     supabase.from('daily_answers').select('day, answered').gte('day', addDays(today, -400)),
     supabase.from('attempts').select('id, question_ids, answers(question_id)').eq('mode', 'repeat').is('finished_at', null).gte('started_at', `${today}T00:00:00+08:00`).order('started_at', { ascending: false }).limit(1),
     topicStats(supabase),
+    townState(supabase),
   ]);
   if (!profile?.exam_date) redirect('/setup');
 
@@ -66,7 +68,7 @@ export default async function Today() {
 
   const ranked = rankTopics([...data.stats.values()]).filter((s) => s.unseen > 0 || s.answered > 0);
   const byId = new Map(data.topics.map((t) => [t.id, t]));
-  const practise = ranked[0] && byId.get(ranked[0].id);
+  const practice = ranked[0] && byId.get(ranked[0].id);
   const lesson = byId.get((ranked[1] ?? ranked[0])?.id ?? '');
   const offset = (dueCount ? 1 : 0) + (sweep ? 1 : 0);
   const total = offset + 2;
@@ -75,11 +77,14 @@ export default async function Today() {
   const promote = !dueCount && !done;
 
   const showTown = (await cookies()).get('revu_town')?.value !== 'off';
-  const structures = showTown ? townStructures(await townState(supabase), data) : [];
+  const structures = townStructures(town, data);
+  const finished = town.repeatsDone && !due?.length; // today's repeats are all answered
+  const note = finished ? await townNote(supabase) : null;
   const problems = [...data.stats.values()].reduce((n, s) => n + s.total, 0);
   const calm = done
     ? { Icon: CircleCheck, title: 'Done for today', sub: `You worked ${doneToday} ${doneToday === 1 ? 'problem' : 'problems'}. Anything more is extra.` }
     : { Icon: Clock, title: 'No repeats due today', sub: 'Problems you miss or guess come back here on their day.' };
+  const closing = structures.every((s) => s.power === 1) ? 'Every light is on. Nothing is due until tomorrow.' : 'Nothing is due until tomorrow. The last lights come on then.';
   const repeats = (tone: 'pri' | 'inv') => cont
     ? <Link className={`btn ${tone} full`} href={`/attempt/${open![0].id}`}>Continue repeats<ArrowRight {...ic} className="mv" /></Link>
     : <form action={startRepeats}><Submit className={`btn ${tone} full`} pendingText="Starting…">Start repeats<ArrowRight {...ic} className="mv" /></Submit></form>;
@@ -113,29 +118,30 @@ export default async function Today() {
       <div className="scroll"><div className="cols">
         <div className="grp" style={{ gap: 20 }}>
           {showTown ? (
-            <Town structures={structures} seen={problems ? 1 - unseen / problems : 0} foot={dueCount ? (
+            <Town structures={structures} seen={problems ? 1 - unseen / problems : 0} day={daysBetween('1970-01-01', today)} foot={dueCount ? (
               <>
                 <div className="hrow"><span className="t big">{due!.length} {due!.length === 1 ? 'repeat' : 'repeats'} due</span><span className="sub">Stop 1 of {total}, about {due!.length * MINUTES_PER_PROBLEM} minutes</span></div>
                 {cont > 0 && cont < due!.length && <span className="sub">{cont} left in the set you started.</span>}
                 {repeats('pri')}
               </>
-            ) : <div><span className="t">{calm.title}</span><span className="sub">{calm.sub}</span></div>}>{plain}</Town>
+            ) : <div><span className="t">{calm.title}</span><span className="sub">{finished && !note ? closing : calm.sub}</span></div>}>{plain}</Town>
           ) : (
             <div className="grp">{plain}<form action={setTown.bind(null, true)}><Submit className="chip"><MapIcon {...ic} />Show the town</Submit></form></div>
           )}
+          {note && <TownNote {...note} />}
 
           <div className="grp">
             <h2 className="label">{dueCount ? 'Then' : done ? 'If you want more' : 'Your route today'}</h2>
-            {practise ? (
+            {practice ? (
               <div className="route">
                 {/* With no repeats due, the first stop becomes the screen's one main action. */}
                 {sweep > 0 && (
                   <StartStop n={offset} action={startSweep} main={promote} tile={<span className="tile"><CheckCheck {...ic} /></span>}
                     title="Final sweep" sub={`${sweep} cleared ${sweep === 1 ? 'problem' : 'problems'} not answered in the last 2 weeks`} button="Start final sweep" />
                 )}
-                <StartStop n={1 + offset} action={startPractice.bind(null, practise.id)} main={promote && !sweep}
-                  tile={<span className={'tile' + (ranked[0].answered >= MIN_ANSWERS && ranked[0].correct / ranked[0].answered < 0.5 ? ' w' : '')}><AreaIcon topicId={practise.id} /></span>}
-                  title={practise.name} sub={`Practise ${Math.min(10, data.stats.get(practise.id)!.total)}, ${ranked[0].answered < MIN_ANSWERS ? 'a topic you have barely started' : 'your weakest topic'}`} button="Start practice" />
+                <StartStop n={1 + offset} action={startPractice.bind(null, practice.id)} main={promote && !sweep}
+                  tile={<span className={'tile' + (ranked[0].answered >= MIN_ANSWERS && ranked[0].correct / ranked[0].answered < 0.5 ? ' w' : '')}><AreaIcon topicId={practice.id} /></span>}
+                  title={practice.name} sub={`Practice ${Math.min(10, data.stats.get(practice.id)!.total)}, ${ranked[0].answered < MIN_ANSWERS ? 'a topic you have barely started' : 'your weakest topic'}`} button="Start practice" />
                 {lesson && (
                   <div className="stop"><span className="node">{2 + offset}</span>
                     <Link className="card item" href={`/lesson/${lesson.id}`}>

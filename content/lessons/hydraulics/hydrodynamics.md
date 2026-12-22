@@ -24,7 +24,7 @@ At steady speed $\omega$ (rad/s) the surface is a paraboloid. Its height from ve
 $$h = \dfrac{\omega^2 r^2}{2g}$$
 
 - The paraboloid's volume is half the cylinder around it: $V = \tfrac{1}{2}\pi r^2 h$.
-- With no spill and the bottom covered, the surface falls $h/2$ at the centre and rises $h/2$ at the wall.
+- With no spill and the bottom covered, the surface falls $h/2$ at the center and rises $h/2$ at the wall.
 - Convert speed: $\omega = \dfrac{2\pi N}{60}$, with $N$ in rpm.
 
 ## Jets on plates and vanes

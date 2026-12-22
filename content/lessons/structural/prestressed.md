@@ -5,10 +5,10 @@ minutes: 14
 order: 4
 
 ## Sign convention
-In this lesson **compression is negative and tension is positive**. Sagging moment $M$ compresses the top fibre and stretches the bottom. A tendon below the centroid at eccentricity $e$ does the opposite.
+In this lesson **compression is negative and tension is positive**. Sagging moment $M$ compresses the top fiber and stretches the bottom. A tendon below the centroid at eccentricity $e$ does the opposite.
 
-## Fibre stresses
-For a section with area $A$, moment of inertia $I$ and distance $c$ from the centroid to the fibre:
+## Fiber stresses
+For a section with area $A$, moment of inertia $I$ and distance $c$ from the centroid to the fiber:
 
 $$f_{top} = -\dfrac{P}{A} + \dfrac{Pe\,c_t}{I} - \dfrac{M c_t}{I}$$
 
@@ -44,7 +44,7 @@ If $w_b$ equals the applied load, the beam carries uniform compression $P/A$ and
 - **Ultimate strength** with a given $f_{ps}$: $a = \dfrac{A_{ps}f_{ps}}{0.85 f'_c b}$, $M_n = A_{ps}f_{ps}\left(d_p - \dfrac{a}{2}\right)$, then $\phi M_n$ with $\phi = 0.90$ for a tension-controlled section.
 
 ## Worked example
-A 300 mm × 500 mm simple beam spans 8 m and carries $P_e = 900$ kN at $e = 120$ mm. The total service load is 15 kN/m. Find the bottom fibre stress at midspan.
+A 300 mm × 500 mm simple beam spans 8 m and carries $P_e = 900$ kN at $e = 120$ mm. The total service load is 15 kN/m. Find the bottom fiber stress at midspan.
 
 - $A = 150\,000$ mm², $S = 300(500)^2/6 = 12.5 \times 10^6$ mm³.
 - $M = 15(8)^2/8 = 120$ kN·m.
@@ -53,7 +53,7 @@ A 300 mm × 500 mm simple beam spans 8 m and carries $P_e = 900$ kN at $e = 120$
 
 ## Common slips
 - Using the initial force at service. Apply the losses first.
-- Mixing up which fibre gets the plus sign. Draw the tendon below the centroid: it lifts the beam, so it compresses the bottom.
+- Mixing up which fiber gets the plus sign. Draw the tendon below the centroid: it lifts the beam, so it compresses the bottom.
 - Forgetting self-weight, or leaving it out at transfer.
 - Using $c$ instead of $e$ when finding the stress at the tendon level for elastic shortening.
 - Mixing units: keep N and mm so stresses come out in MPa.

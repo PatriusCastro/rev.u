@@ -3,7 +3,7 @@ title: Foundation pressure at the toe
 answer: A
 hint: Find the eccentricity first. The toe gets the larger of the two pressures.
 
-A concrete gravity dam is 15 m high, 3 m wide at the top and 11 m wide at the base, with a vertical upstream face. The reservoir is 14 m deep with no tailwater. Uplift varies linearly from full hydrostatic pressure at the heel to zero at the toe. Concrete weighs 23.5 kN/m³ and water 9.81 kN/m³. Find the foundation pressure at the toe, per metre length.
+A concrete gravity dam is 15 m high, 3 m wide at the top and 11 m wide at the base, with a vertical upstream face. The reservoir is 14 m deep with no tailwater. Uplift varies linearly from full hydrostatic pressure at the heel to zero at the toe. Concrete weighs 23.5 kN/m³ and water 9.81 kN/m³. Find the foundation pressure at the toe, per meter length.
 
 A. 248.7 kPa    B. 171.2 kPa    C. 155.6 kPa    D. 62.6 kPa
 
