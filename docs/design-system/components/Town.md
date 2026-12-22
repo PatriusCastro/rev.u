@@ -15,14 +15,18 @@ The structure's name and a few words on what the topic looks after there sit abo
 
 ## After an answer
 
-The problem screen shows the same town under the feedback, 200px high and zoomed to the problem's structure. The light and cracks change there, with a marker for right, guessed or missed and one line of words. The words stay when the picture cannot be drawn. It never appears in a mock exam, when the town is hidden, or for a topic a user wrote.
+The structure's resident slides in from the left with the result in a speech bubble, then one line to "Engineer": thanks when it is right, news when it is not. The bubble is green, red or amber, always with the icon and the words. It pushes nothing away and never closes by itself. Under reduced motion it appears without sliding.
+
+After a miss, a guess or "Show me how", the solution comes next and the map below it. After a sure right answer the map comes first. What comes first is scrolled into view above the docked button.
+
+The problem screen shows the same town, 200px high and zoomed to the problem's structure. The light and cracks change there, with a marker for right, guessed or missed and one line of words. The words stay when the picture cannot be drawn. It never appears in a mock exam, when the town is hidden, or for a topic a user wrote.
 
 ## Residents
 
-Each structure has one named resident. Their lines live in `src/lib/residents.ts`, at least three for the dark and three for the light, plus a few for a miss, a right answer and a guess.
+Each structure has one named resident. Their lines live in `src/lib/residents.ts`, at least three for the dark and three for the light, plus a few for a miss, a right answer and a guess. Those last ones always say "Engineer".
 
 - One resident speaks on Today: from the structure with the most repeats due, then the most missed today. With every light on they take turns by the day.
-- The same resident stands beside each problem from their structure, and says one line after the answer.
+- The same resident stands beside each problem from their structure, and speaks the result after the answer.
 - A 64px portrait sits beside the line. In the dark there is a candle and two eyes watching; in the light, a lamp and a cat asleep.
 - Small groups fan themselves, hold up a drawing of a light bulb or yawn. When their structure is fixed they dance for 3 seconds. Under reduced motion they stand still.
 - The device remembers the last line of each kind, so none shows twice in a row.

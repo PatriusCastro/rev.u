@@ -1,10 +1,10 @@
 'use client';
 import Link from 'next/link';
-import { useEffect, useState, useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, BookOpen, ChevronLeft, CircleCheck, CircleX, Clock, Flag, Lightbulb, Repeat } from 'lucide-react';
 import { submitAnswer, finishAttempt, type AnswerResult } from '@/app/actions';
-import { Says } from './resident';
+import { Reply, Says } from './resident';
 import { ScratchPad } from './scratch-pad';
 import { TownAnswer, type TownOutcome } from './town-answer';
 import { ScheduleTracker, ic } from './ui';
@@ -21,6 +21,7 @@ export type ProblemProps = {
   town?: TownOutcome | null;
 };
 
+const NOT_SAVED = 'This was not saved. Check your connection, then tap it again.';
 const MODE_LABEL = { practice: 'Practice', repeat: 'Repeat', mock: 'Mock exam' };
 
 export function Problem(p: ProblemProps) {
@@ -32,26 +33,48 @@ export function Problem(p: ProblemProps) {
   const [guess, setGuess] = useState(false);
   const [hint, setHint] = useState(false);
   const [shown, setShown] = useState(1);
+  const page = useRef<HTMLDivElement>(null);
   const mock = p.mode === 'mock';
   const last = p.index + 1 === p.count;
 
+  // With no connection the router would swap the app for the browser's error page, so stay here and say so.
+  const move = (go: () => void) => { if (navigator.onLine) { setError(null); go(); } else setError('You seem to be offline. Check your connection, then tap it again.'); };
   // Mock problems are reached by position (?q=), so a reviewer can skip ahead and come back.
-  const goTo = (i: number) => router.push(`?q=${i}`);
+  const goTo = (i: number) => move(() => router.push(`?q=${i}`));
   const unanswered = (p.answered ?? []).filter((a, i) => !a && !(i === p.index && picked)).length;
   const finish = async () => {
     if (unanswered && !window.confirm(`${unanswered} ${unanswered === 1 ? 'problem has' : 'problems have'} no answer. Finish the exam anyway?`)) return;
-    await finishAttempt(p.attemptId);
+    try { await finishAttempt(p.attemptId); } catch { return setError(NOT_SAVED); }
     router.refresh();
   };
   const send = (choice: string, then?: () => void | Promise<void>) => start(async () => {
-    const r = await submitAnswer(p.attemptId, p.questionId, choice, guess);
-    if ('error' in r) { setError(r.error); if (r.over) router.refresh(); return; }
-    if ('saved' in r) { setError(null); if (then) await then(); else router.refresh(); return; }
+    setError(null);
+    let r: AnswerResult;
+    try { r = await submitAnswer(p.attemptId, p.questionId, choice, guess); } catch { return setError(NOT_SAVED); }
+    // The refresh also moves on when an earlier try did reach the server and only its reply was lost.
+    if ('error' in r) { setError(r.error); router.refresh(); return; }
+    if ('saved' in r) { if (then) await then(); else router.refresh(); return; }
     setResult(r);
   });
   const choose = (key: string) => { setPicked(key); if (!mock) send(key); };
 
+  // A miss or a guess shows the solution first, then the map. A sure answer shows the map first.
+  const learn = !!result && (!result.correct || guess);
+  // Bring what comes first into view above the docked button, but never push the result off the top.
+  useEffect(() => {
+    if (!result) return;
+    const box = page.current!, top = box.getBoundingClientRect(), said = box.querySelector('.after')!, first = said.nextElementSibling!;
+    const under = first.getBoundingClientRect().bottom + 8 - (top.bottom - box.querySelector('.dock')!.clientHeight), room = said.getBoundingClientRect().top - top.top - 12;
+    if (under > 0) box.scrollBy({ top: Math.min(under, room), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [result]);
+
   const state = (key: string) => !result ? '' : key === result.answer ? 'right' : key === picked ? 'wrong' : '';
+
+  // No pick means "Show me how": a calm amber note, not a red miss.
+  const tone = result?.correct ? 'good' : picked ? 'bad' : 'how', Icon = { good: CircleCheck, bad: CircleX, how: BookOpen }[tone];
+  const outcome = !result ? null : !result.correct ? 'miss' : guess ? 'guess' : 'right';
+  const said = result && <><Icon {...ic} /><span>{result.message}</span></>;
+  const map = p.town && !mock && <TownAnswer key="map" town={p.town} result={outcome} />;
 
   return (
     <main className="view">
@@ -67,7 +90,7 @@ export function Problem(p: ProblemProps) {
           : p.mode === 'repeat' && p.stage ? <span className="pill"><Repeat {...ic} />{p.stage === '1' ? '1-day' : `${p.stage}-day`} repeat</span> : null}
       </div>
       <div className="solve">
-        <div className="scroll">
+        <div className="scroll" ref={page}>
           <div className="grp">
             {p.town && !mock && <div><p className="place"><b>{p.town.name}</b><span className="sub">{p.town.work}</span></p><Says id={p.town.id} mood={p.town.before[p.town.id].power < 1 ? 'dark' : 'lit'} /></div>}
             <div className="q" dangerouslySetInnerHTML={{ __html: p.bodyHtml }} />
@@ -106,15 +129,9 @@ export function Problem(p: ProblemProps) {
               </>
             )}
           </div>
-          {error && <p className="err" role="alert">{error}</p>}
-          {result && (
-            // No pick means "Show me how": a calm amber note, not a red miss.
-            <div className={'fb ' + (result.correct ? 'good' : picked ? 'bad' : 'how')} role="status">
-              {result.correct ? <CircleCheck {...ic} /> : picked ? <CircleX {...ic} /> : <BookOpen {...ic} />}<span>{result.message}</span>
-            </div>
-          )}
-          {p.town && !mock && <TownAnswer town={p.town} result={!result ? null : !result.correct ? 'miss' : guess ? 'guess' : 'right'} />}
-          {!mock && <ScheduleTracker stage={result ? result.stage : p.stage} />}
+          {error && !result && <p className="alert" role="alert">{error}</p>}
+          {outcome && <div className="after">{p.town ? <Reply id={p.town.id} mood={outcome} tone={tone}>{said}</Reply> : <div className={'fb ' + tone} role="status">{said}</div>}</div>}
+          {!learn && map}
           {result && (
             <div className="grp">
               <h2 className="label">Solution</h2>
@@ -124,10 +141,13 @@ export function Problem(p: ProblemProps) {
                 : <p className="sub" style={{ margin: 0, textAlign: 'center' }}>All steps shown</p>}
             </div>
           )}
+          {learn && map}
+          {!mock && <ScheduleTracker stage={result ? result.stage : p.stage} />}
           {/* Docked to the bottom once answered, so the way forward is always in view. */}
           {result && (
             <div className="dock">
-              <button className="btn pri full next" onClick={() => router.refresh()}>{last ? 'See how the set went' : 'Next problem'}<ArrowRight {...ic} className="mv" /></button>
+              {error && <p className="alert" role="alert">{error}</p>}
+              <button className="btn pri full next" onClick={() => move(() => router.refresh())}>{last ? 'See how the set went' : 'Next problem'}<ArrowRight {...ic} className="mv" /></button>
             </div>
           )}
         </div>
@@ -146,7 +166,7 @@ function Timer({ attemptId, deadline }: { attemptId: string; deadline: number })
   }, []);
   const left = Math.max(0, deadline - now);
   useEffect(() => {
-    if (left === 0) finishAttempt(attemptId).then(() => router.refresh());
+    if (left === 0) finishAttempt(attemptId).then(() => router.refresh(), () => {}); // offline: the server closes it at the next load
   }, [left, attemptId, router]);
   const m = Math.floor(left / 60000), s = Math.floor((left % 60000) / 1000);
   // The server and the browser read the clock a moment apart, so the first render can differ by a second.

@@ -88,25 +88,31 @@ export const RESIDENTS: Record<StructureId, Resident> = {
   ] },
 };
 
-/** Said by the structure's resident, straight after an answer. */
+/** Said to the reviewer, the town's engineer, straight after an answer: thanks when it is right, news when it is not. */
 export const AFTER: Record<Result, readonly string[]> = {
   miss: [
-    'No rush. The cat is enjoying the candle.',
-    'Sit with us. There is ice cream soup.',
-    'It is all right. We have plenty of candle.',
-    'The cat blinked at you slowly. That means it likes you.',
+    'No rush, Engineer. The cat is enjoying the candle.',
+    'Engineer, the steps are just below. I will hold the candle.',
+    'It is all right, Engineer. Sit with us. There is ice cream soup.',
+    'Engineer, we have plenty of candle. See you tomorrow.',
+    'Engineer, the cat blinked at you slowly. That means it likes you.',
+    'Thank you for looking, Engineer. We will keep a chair for you.',
   ],
   right: [
-    'The chicken is dancing. We did not teach it that.',
-    'Someone clapped. Then everyone did.',
-    'The cat has moved to the lamp. High praise.',
-    'We all saw that. Even the carabao looked up.',
+    'Thank you, Engineer. The chicken is dancing. We did not teach it that.',
+    'Thank you, Engineer. Someone clapped. Then everyone did.',
+    'Thank you, Engineer. The cat has moved to the lamp. High praise.',
+    'We all saw that, Engineer. Even the carabao looked up. Thank you.',
+    'Thank you, Engineer. I can see my soup now. It has carrots.',
+    'Thank you, Engineer. I am telling everyone, starting with the ducks.',
+    'Engineer, we saved you the good chair. Thank you.',
+    'Thank you, Engineer. I waved at the light. It did not wave back.',
   ],
   guess: [
-    'The bulb is blinking at me, but we are friends now.',
-    'The cat opened one eye. That is a maybe.',
-    'The bulb is thinking about it. We are being patient.',
-    'Lucky days are welcome here too.',
+    'Engineer, the bulb is blinking at me, but we are friends now.',
+    'Engineer, the cat opened one eye. That is a maybe.',
+    'The bulb is thinking about it, Engineer. We are being patient.',
+    'Thank you, Engineer. Lucky days are welcome here too.',
   ],
 };
 

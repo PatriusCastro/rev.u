@@ -18,8 +18,9 @@ export function SubjectCard({ subject, topics, stats, full }: { subject: Data['s
     <section className={'card' + (full ? '' : ' subjcard')} aria-label={subject.name}>
       {!full && (
         <Link className="subj" href={`/subjects/${subject.id}`}>
-          <Ring value={tally.answered ? tally.correct / tally.answered : 0} label={tally.answered ? `${pct(tally.correct, tally.answered)}%` : '–'} />
-          <span><span className="t">{subject.name}</span><span className="sub">{own.length ? `${started} of ${own.length} topics started` : 'No topics yet'}</span></span>
+          {/* The ring is how much of the subject is started, so a good score on one topic does not read as ready. */}
+          <Ring value={own.length ? started / own.length : 0} label={own.length ? `${started}/${own.length}` : '–'} />
+          <span><span className="t">{subject.name}</span><span className="sub">{own.length ? `${started} of ${own.length} topics started${tally.answered ? `, ${pct(tally.correct, tally.answered)}% right so far` : ''}` : 'No topics yet'}</span></span>
           <ChevronRight {...ic} className="chev" />
         </Link>
       )}

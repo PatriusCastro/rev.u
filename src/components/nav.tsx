@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CalendarCheck, Layers, NotebookTabs, Folder, PenLine } from 'lucide-react';
 import { SignOut } from './sign-out';
@@ -13,6 +13,11 @@ const ITEMS = [
   { href: '/write', label: 'Write', Icon: PenLine },
 ];
 
+/** The tapped item lights up at once, while its page is still on the way. */
+function NavIcon({ Icon }: { Icon: typeof Folder }) {
+  return <Icon {...ic} className={useLinkStatus().pending ? 'going' : undefined} />;
+}
+
 export function Nav() {
   const path = usePathname();
   const active = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
@@ -21,7 +26,7 @@ export function Nav() {
     <nav className={'nav' + (path.startsWith('/attempt') ? ' solving' : '')} aria-label="Main">
       <Link className="brand" href="/" aria-label="Rev.U, Today"><Logo size={32} /></Link>
       {ITEMS.map(({ href, label, Icon }) => (
-        <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}><Icon {...ic} />{label}</Link>
+        <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}><NavIcon Icon={Icon} />{label}</Link>
       ))}
       <div className="out"><SignOut variant="row" /></div>
     </nav>

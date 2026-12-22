@@ -73,7 +73,9 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
 /* Navigation: floating bar on phone, rail on tablet, sidebar on laptop */
 .nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin: 0 12px max(12px, env(safe-area-inset-bottom)); padding: 6px; background: var(--color-surface); border-radius: 26px; box-shadow: var(--shadow-float); }
 .nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; border-radius: 20px; font-size: 11px; color: var(--color-ink-2); transition: background-color .2s, color .2s; }
-.nav a[aria-current="page"] { color: var(--color-green); font-weight: 600; background: var(--color-green-soft); }
+.nav:has(.going) a { color: var(--color-ink-2); font-weight: 400; background: none; }
+.nav:not(:has(.going)) a[aria-current="page"], .nav a:has(.going) { color: var(--color-green); font-weight: 600; background: var(--color-green-soft); }
+.nav .going { animation: pulse 1s var(--ease) infinite; }
 .nav .brand { display: none; }
 .nav.solving { display: none; }
 
@@ -110,7 +112,7 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
 
 /* The town. A vertical swipe scrolls the page; the scene handles sideways drags and pinches. */
 .town { --pic: clamp(240px, 45svh, 440px); overflow: hidden; }
-@media (max-height: 680px) { .town { --pic: clamp(220px, 40svh, 440px); } } /* small phones: keeps the main button in view */
+@media (max-height: 680px) { .town { --pic: clamp(200px, 35svh, 440px); } } /* small phones: keeps the main button in view */
 .townwait { min-height: calc(clamp(240px, 45svh, 440px) + 72px); } /* holds the town's space, so nothing jumps when it appears */
 .townpic { position: relative; height: var(--pic); overflow: hidden; background: #0b4a55; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .townpic:focus-visible { outline-offset: -3px; outline-color: var(--color-amber); }
@@ -142,7 +144,14 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
 .says { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 64px; }
 .says svg { width: 64px; height: 64px; border-radius: 14px; display: block; } .says p { margin: 0; padding: 0; } .says q { display: block; font-size: 15px; line-height: 1.35; quotes: "\201C" "\201D"; min-height: 1.35em; }
 .place { margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; } .place b { font-weight: 600; }
-.townans .says { padding: 0 16px 14px; }
+/* After an answer: the resident slides in and speaks the result. The bubble takes the result's color. */
+.reply { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: end; animation: slide .5s var(--ease) both; }
+.reply > svg { width: 72px; height: 72px; border-radius: 50%; display: block; box-shadow: var(--shadow-card); }
+.reply .fb { position: relative; display: block; animation: none; }
+.reply .fb::before { content: ""; position: absolute; left: -7px; bottom: 26px; border: solid transparent; border-width: 7px 8px 7px 0; border-right-color: var(--say); }
+.reply [role="status"] { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; }
+.reply p { margin: 6px 0 0; font-weight: 400; color: var(--color-ink); } .reply q { display: block; min-height: 1.4em; font-size: 15px; line-height: 1.4; quotes: "\201C" "\201D"; } .reply .sub { margin-top: 2px; }
+@keyframes slide { from { opacity: 0; transform: translateX(-48px); } }
 .townnote { padding: 16px 18px; background: var(--color-amber-soft); color: var(--color-amber-ink); box-shadow: none; } .townnote .sub { color: inherit; } .townnote p { margin: 4px 0 0; font-size: 18px; line-height: 1.4; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
 .townline { display: block; margin-top: 4px; color: var(--color-ink); font-weight: 600; }
 .townfoot { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
@@ -174,6 +183,7 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
 @keyframes pulse { 50% { opacity: .4; } }
 .hint { font-size: 14px; background: var(--color-amber-soft); color: var(--color-amber-ink); border-radius: 14px; padding: 12px 14px; animation: rise .25s var(--ease); }
 .fb { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: center; border-radius: 14px; padding: 12px 14px; font-weight: 600; animation: rise .25s var(--ease); }
+.fb.how { --say: var(--color-amber-soft); } .fb.good { --say: var(--color-green-soft); } .fb.bad { --say: var(--color-red-soft); }
 .fb.how { background: var(--color-amber-soft); color: var(--color-amber-ink); }
 .fb.good { background: var(--color-green-soft); color: var(--color-green); } .fb.bad { background: var(--color-red-soft); color: var(--color-red); }
 .sched { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 12px; }
@@ -229,8 +239,14 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
 .seg a[aria-current="page"] .cnt { background: var(--color-green-soft); color: var(--color-green); }
 .split { display: grid; grid-template-columns: minmax(0, 100%); gap: 20px; align-items: start; width: 100%; }
 .split > * { min-width: 0; }
-/* Answered: the Next button docks at the bottom and the scratch pad button moves up above it. */
-.scroll:has(.dock), .solve:has(.dock) .scroll { padding-bottom: 0; } .solve:has(.dock) .fab { bottom: 92px; }
+/* Answered: the Next button docks at the bottom, and on a phone the scratch pad button sits beside it as an icon, over nothing. */
+.scroll:has(.dock), .solve:has(.dock) .scroll { padding-bottom: 0; }
+.dock .alert { margin: 0 0 10px; }
+@media (max-width: 599.98px) {
+  .solve .dock { padding-right: 64px; }
+  .solve:has(.dock) .fab { width: 48px; padding: 0; justify-content: center; }
+  .solve:has(.dock) .fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
 .acts { display: flex; align-items: center; gap: 8px; } .acts .ib { color: var(--color-ink-2); }
 .note { margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--color-green-soft); color: var(--color-green); font-weight: 600; max-width: 640px; }
 
@@ -314,7 +330,7 @@ h1.title { margin: 0; font-size: 28px; font-weight: 700; line-height: 1.15; lett
   .card.item:hover, .rows > .item:hover, .rows > form > .item:hover, .topic:hover, .subj:hover { background-color: #fafcfb; }
   .bento a.card:hover { box-shadow: var(--shadow-float); }
   .card.item:hover .chev, .rows > .item:hover .chev { color: var(--color-green); }
-  .nav a:not([aria-current="page"]):hover { color: var(--color-ink); background: var(--color-bg); }  .opts button:not(:disabled):hover { border-color: var(--color-green); }
+  .nav a:not([aria-current="page"], :has(.going)):hover { color: var(--color-ink); background: var(--color-bg); }  .opts button:not(:disabled):hover { border-color: var(--color-green); }
   .btn.pri:not(:disabled):hover { background: var(--color-green-deep); }
   .btn.sec:hover, .chip:hover { border-color: var(--color-green); }
   .btn.txt:hover { text-decoration: underline; text-underline-offset: 3px; }

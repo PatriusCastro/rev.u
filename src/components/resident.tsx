@@ -53,15 +53,32 @@ function nextLine(pool: string, lines: readonly string[]) {
   } catch { return lines[Math.floor(Math.random() * lines.length)]; } // storage is off or damaged
 }
 
+/** Slides in after an answer: the resident tells the engineer the result, then thanks them or says how things are.
+ *  `children` is the result itself, so it reads the same with or without the town. */
+export function Reply({ id, mood, tone, children }: { id: StructureId; mood: Result; tone: string; children: React.ReactNode }) {
+  const { name, role } = RESIDENTS[id];
+  // Only ever drawn on the device, so the line is there from the first frame and nothing below it moves.
+  const [line] = useState(() => nextLine(mood, AFTER[mood]));
+  return (
+    <div className="reply">
+      <Portrait id={id} mood={mood} />
+      <div className={'fb ' + tone}>
+        <div role="status">{children}</div>
+        <p><q>{line}</q><span className="sub">{name}, {role}</span></p>
+      </div>
+    </div>
+  );
+}
+
 /** A resident of the town and one line. Never used in mock exams. */
-export function Says({ id, mood }: { id: StructureId; mood: Mood }) {
-  const { name, role, dark, lit } = RESIDENTS[id];
+export function Says({ id, mood }: { id: StructureId; mood: 'dark' | 'lit' }) {
+  const { name, role, [mood]: lines } = RESIDENTS[id];
   const [line, setLine] = useState('');
   useEffect(() => {
     // The device picks the line, so the server leaves the space empty and it fills in here.
-    const f = requestAnimationFrame(() => setLine(mood === 'dark' ? nextLine(id + mood, dark) : mood === 'lit' ? nextLine(id + mood, lit) : nextLine(mood, AFTER[mood])));
+    const f = requestAnimationFrame(() => setLine(nextLine(id + mood, lines)));
     return () => cancelAnimationFrame(f);
-  }, [id, mood, dark, lit]);
+  }, [id, mood, lines]);
   return (
     <div className="says">
       <Portrait id={id} mood={mood} />

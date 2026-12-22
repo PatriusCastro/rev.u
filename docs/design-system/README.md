@@ -128,6 +128,7 @@ Easing for everything: `cubic-bezier(.2, .8, .2, 1)`.
 | Repeat schedule | The marker moves to the new stop and pops | 300 to 400ms |
 | Hint, feedback, solution steps | Fade in and rise | 250 to 300ms |
 | Scratch pad on a phone | Sheet slides up from the bottom | 320ms |
+| Resident's reply after an answer | Slides in from the left | 500ms |
 
 Nothing loops, and nothing moves without a reason. The town on Today is the one exception: its cars, boats and leaking water keep moving. These limits hold it in place:
 
