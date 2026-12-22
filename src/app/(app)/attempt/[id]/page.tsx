@@ -1,10 +1,12 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { ArrowRight, ChevronRight, CircleCheck, CircleX, Minus } from 'lucide-react';
 import { session } from '@/lib/supabase';
 import { inline } from '@/lib/math';
 import { daysBetween, dayOf } from '@/lib/schedule';
-import { problemTitle } from '@/lib/data';
+import { problemTitle, townState } from '@/lib/data';
+import { outcomes } from '@/lib/town';
 import { Problem } from '@/components/problem';
 import { AreaIcon, ic } from '@/components/ui';
 
@@ -36,17 +38,23 @@ export default async function Attempt({ params, searchParams }: PageProps<'/atte
 
   if (!over) {
     const currentId = ids[index];
-    const [{ data: q }, { data: rep }] = await Promise.all([
-      supabase.from('questions').select('id, body, choices, hint, figure').eq('id', currentId).maybeSingle(),
+    const withTown = !mock && (await cookies()).get('revu_town')?.value !== 'off';
+    const [{ data: q }, { data: rep }, town, progress] = await Promise.all([
+      supabase.from('questions').select('id, topic_id, body, choices, hint, figure').eq('id', currentId).maybeSingle(),
       supabase.from('repeats').select('interval, cleared_at').eq('question_id', currentId).maybeSingle(),
+      withTown ? townState(supabase) : null,
+      withTown ? supabase.from('topic_progress').select('total, seen') : null,
     ]);
     if (!q) notFound();
+    const outcome = town && outcomes({ id: q.id, topic: q.topic_id }, town.repeats, town.answers);
+    const [seen, all] = (progress?.data ?? []).reduce(([s, n], t) => [s + t.seen, n + t.total], [0, 0]);
     return (
       <Problem
         key={q.id} attemptId={attempt.id} mode={attempt.mode} index={index} count={ids.length}
         questionId={q.id} bodyHtml={inline(q.body)} figure={q.figure} hintHtml={inline(q.hint)}
         choices={(q.choices as { key: string; text: string }[]).map((c) => ({ key: c.key, html: inline(c.text) }))}
         stage={rep && !rep.cleared_at ? String(rep.interval) : null} deadline={deadline} label={quiz}
+        town={outcome && { ...outcome, seen: all ? seen / all : 0 }}
         saved={mock ? answered.get(q.id)?.choice ?? null : undefined}
         answered={mock ? ids.map((x) => answered.has(x)) : undefined}
       />

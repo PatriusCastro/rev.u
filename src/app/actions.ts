@@ -6,6 +6,7 @@ import { revoke, savedAccounts, writeSaved } from '@/lib/saved';
 import { revalidatePath } from 'next/cache';
 import { dayOf } from '@/lib/schedule';
 import { sweepIds } from '@/lib/data';
+import { STRUCTURES } from '@/lib/town';
 import { inline } from '@/lib/math';
 import { checkProblem } from '@/lib/content';
 
@@ -191,8 +192,24 @@ export async function startPractice(topicId: string) {
 
 export async function startRepeats() {
   const { supabase } = await session();
-  const { data } = await supabase.from('repeats').select('question_id').is('cleared_at', null).lte('due', dayOf()).order('due');
+  // The inner join drops problems the reviewer can no longer see, as the notebook does.
+  const { data } = await supabase.from('repeats').select('question_id, questions!inner(topic_id)').is('cleared_at', null).lte('due', dayOf()).order('due');
   await startAttempt('repeat', (data ?? []).map((r) => r.question_id));
+}
+
+/** The due repeats of one structure in the town. */
+export async function startStructure(id: string) {
+  const { supabase } = await session();
+  const topics = STRUCTURES.find((s) => s.id === id)?.topics ?? [];
+  const { data } = await supabase.from('repeats').select('question_id, questions!inner(topic_id)').in('questions.topic_id', topics).is('cleared_at', null).lte('due', dayOf()).order('due');
+  await startAttempt('repeat', (data ?? []).map((r) => r.question_id));
+}
+
+/** Show the town or the plain repeats card on Today. A cookie, so the server renders the right one. */
+export async function setTown(show: boolean) {
+  const store = await cookies();
+  if (show) store.delete('revu_town');
+  else store.set('revu_town', 'off', { httpOnly: true, sameSite: 'lax', maxAge: 60 * 60 * 24 * 365, path: '/' });
 }
 
 /** Cleared problems once more before the exam. A practice set, so it stays apart from "Continue repeats". */

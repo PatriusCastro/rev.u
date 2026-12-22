@@ -1,12 +1,14 @@
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { ArrowRight, BookOpen, CheckCheck, ChevronRight, CircleCheck, Clock, Flame, Pencil } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCheck, ChevronRight, CircleCheck, Clock, Flame, Map as MapIcon, Pencil } from 'lucide-react';
 import { Submit } from '@/components/submit';
 import { session } from '@/lib/supabase';
-import { sweepIds, topicStats } from '@/lib/data';
+import { sweepIds, topicStats, townState, townStructures } from '@/lib/data';
 import { rankTopics, dailyTarget, streak, weekDays, MIN_ANSWERS } from '@/lib/plan';
 import { dayOf, addDays, daysBetween } from '@/lib/schedule';
-import { startPractice, startRepeats, startSweep } from '@/app/actions';
+import { setTown, startPractice, startRepeats, startSweep } from '@/app/actions';
+import { Town } from '@/components/town';
 import { SignOut } from '@/components/sign-out';
 import { AreaIcon, Ring, ic } from '@/components/ui';
 
@@ -34,9 +36,9 @@ export default async function Today() {
   const today = dayOf();
   const [{ data: profile }, { data: due }, { data: recent }, { data: open }, data] = await Promise.all([
     supabase.from('profiles').select('exam_date').single(),
-    supabase.from('repeats').select('interval').is('cleared_at', null).lte('due', today),
+    supabase.from('repeats').select('question_id, interval, questions!inner(topic_id)').is('cleared_at', null).lte('due', today),
     supabase.from('daily_answers').select('day, answered').gte('day', addDays(today, -400)),
-    supabase.from('attempts').select('id, question_ids, answers(count)').eq('mode', 'repeat').is('finished_at', null).gte('started_at', `${today}T00:00:00+08:00`).order('started_at', { ascending: false }).limit(1),
+    supabase.from('attempts').select('id, question_ids, answers(question_id)').eq('mode', 'repeat').is('finished_at', null).gte('started_at', `${today}T00:00:00+08:00`).order('started_at', { ascending: false }).limit(1),
     topicStats(supabase),
   ]);
   if (!profile?.exam_date) redirect('/setup');
@@ -55,8 +57,10 @@ export default async function Today() {
   const weekTotal = counts.reduce((a, b) => a + b, 0);
   const examDay = new Intl.DateTimeFormat('en-PH', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(profile.exam_date));
 
-  // Repeats card: a started set continues, otherwise a new set starts.
-  const cont = open?.[0] && open[0].question_ids.length - (open[0].answers as unknown as { count: number }[])[0].count;
+  // Repeats card: a started set continues while it still holds a problem that is due, otherwise a new set starts.
+  const answered = new Set(open?.[0]?.answers.map((a) => a.question_id));
+  const dueIds = new Set(due?.map((r) => r.question_id));
+  const cont = open?.[0]?.question_ids.filter((q: string) => dueIds.has(q) && !answered.has(q)).length ?? 0;
   const dueCount = cont || due?.length || 0;
   const ages = [1, 3, 7].map((i) => (due ?? []).filter((r) => r.interval === i).length);
 
@@ -69,6 +73,30 @@ export default async function Today() {
   // Today's target met and nothing due: say so, and make further practice optional rather than the main action.
   const done = !dueCount && doneToday > 0 && doneToday >= target;
   const promote = !dueCount && !done;
+
+  const showTown = (await cookies()).get('revu_town')?.value !== 'off';
+  const structures = showTown ? townStructures(await townState(supabase), data) : [];
+  const problems = [...data.stats.values()].reduce((n, s) => n + s.total, 0);
+  const calm = done
+    ? { Icon: CircleCheck, title: 'Done for today', sub: `You worked ${doneToday} ${doneToday === 1 ? 'problem' : 'problems'}. Anything more is extra.` }
+    : { Icon: Clock, title: 'No repeats due today', sub: 'Problems you miss or guess come back here on their day.' };
+  const repeats = (tone: 'pri' | 'inv') => cont
+    ? <Link className={`btn ${tone} full`} href={`/attempt/${open![0].id}`}>Continue repeats<ArrowRight {...ic} className="mv" /></Link>
+    : <form action={startRepeats}><Submit className={`btn ${tone} full`} pendingText="Starting…">Start repeats<ArrowRight {...ic} className="mv" /></Submit></form>;
+
+  const plain = dueCount ? (
+    <section className="hero" aria-label="Repeats">
+      <div className="hrow"><span className="hchip">Stop 1 of {total}</span><span className="htime"><Clock {...ic} />About {dueCount * MINUTES_PER_PROBLEM} minutes</span></div>
+      <div>
+        <span className="htitle">{cont ? `${dueCount} ${dueCount === 1 ? 'repeat' : 'repeats'} left` : `${dueCount} ${dueCount === 1 ? 'repeat' : 'repeats'} due`}</span>
+        <span className="hsub">Problems you missed or guessed before. Each one you get right moves a step closer to cleared.</span>
+      </div>
+      {!cont && <div className="ages">{ages.map((n, i) => <div key={i}><b>{n}</b>{AGE_LABEL[[1, 3, 7][i]]}</div>)}</div>}
+      {repeats('inv')}
+    </section>
+  ) : (
+    <div className={'card item' + (done ? ' done' : '')}><span className="tile"><calm.Icon {...ic} /></span><span><span className="t">{calm.title}</span><span className="sub">{calm.sub}</span></span><span /></div>
+  );
 
   return (
     <main className="view">
@@ -84,22 +112,16 @@ export default async function Today() {
       </div>
       <div className="scroll"><div className="cols">
         <div className="grp" style={{ gap: 20 }}>
-          {dueCount ? (
-            <section className="hero" aria-label="Repeats">
-              <div className="hrow"><span className="hchip">Stop 1 of {total}</span><span className="htime"><Clock {...ic} />About {dueCount * MINUTES_PER_PROBLEM} minutes</span></div>
-              <div>
-                <span className="htitle">{cont ? `${dueCount} ${dueCount === 1 ? 'repeat' : 'repeats'} left` : `${dueCount} ${dueCount === 1 ? 'repeat' : 'repeats'} due`}</span>
-                <span className="hsub">Problems you missed or guessed before. Each one you get right moves a step closer to cleared.</span>
-              </div>
-              {!cont && <div className="ages">{ages.map((n, i) => <div key={i}><b>{n}</b>{AGE_LABEL[[1, 3, 7][i]]}</div>)}</div>}
-              {cont
-                ? <Link className="btn inv full" href={`/attempt/${open![0].id}`}>Continue repeats<ArrowRight {...ic} className="mv" /></Link>
-                : <form action={startRepeats}><Submit className="btn inv full" pendingText="Starting…">Start repeats<ArrowRight {...ic} className="mv" /></Submit></form>}
-            </section>
-          ) : done ? (
-            <div className="card item done"><span className="tile"><CircleCheck {...ic} /></span><span><span className="t">Done for today</span><span className="sub">You worked {doneToday} {doneToday === 1 ? 'problem' : 'problems'}. Anything more is extra.</span></span><span /></div>
+          {showTown ? (
+            <Town structures={structures} seen={problems ? 1 - unseen / problems : 0} foot={dueCount ? (
+              <>
+                <div className="hrow"><span className="t big">{due!.length} {due!.length === 1 ? 'repeat' : 'repeats'} due</span><span className="sub">Stop 1 of {total}, about {due!.length * MINUTES_PER_PROBLEM} minutes</span></div>
+                {cont > 0 && cont < due!.length && <span className="sub">{cont} left in the set you started.</span>}
+                {repeats('pri')}
+              </>
+            ) : <div><span className="t">{calm.title}</span><span className="sub">{calm.sub}</span></div>}>{plain}</Town>
           ) : (
-            <div className="card item"><span className="tile"><Clock {...ic} /></span><span><span className="t">No repeats due today</span><span className="sub">Problems you miss or guess come back here on their day.</span></span><span /></div>
+            <div className="grp">{plain}<form action={setTown.bind(null, true)}><Submit className="chip"><MapIcon {...ic} />Show the town</Submit></form></div>
           )}
 
           <div className="grp">

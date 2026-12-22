@@ -4,6 +4,9 @@ import { addDays, daysBetween, dayOf } from '../src/lib/schedule.ts';
 import { rankTopics, dailyTarget, finalSweep, streak, weekDays } from '../src/lib/plan.ts';
 import { parseProblem } from '../src/lib/content.ts';
 import { inline, rich } from '../src/lib/math.ts';
+import { STRUCTURES, outcomes, townLight } from '../src/lib/town.ts';
+import { VERTEX, structure, world } from '../src/lib/town-mesh.ts';
+import { readFileSync, readdirSync } from 'node:fs';
 
 test('day arithmetic', () => {
   assert.equal(addDays('2026-12-31', 1), '2027-01-01');
@@ -68,4 +71,46 @@ test('problem parser', () => {
 test('math renderer escapes text and renders math', () => {
   assert.match(inline('a <b> $x^2$'), /a &lt;b&gt; <span class="katex">/);
   assert.equal(rich('## Sine law\nUse it.\n\n- one\n- two'), '<h2>Sine law</h2><p>Use it.</p><ul><li>one</li><li>two</li></ul>');
+});
+
+test('town: every built-in topic belongs to one structure, in its own subject', () => {
+  const dir = new URL('../content/lessons/', import.meta.url);
+  const topics = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.md')).map((f) => f.replace(/\\/g, '/').slice(0, -3)).sort();
+  assert.deepEqual(STRUCTURES.flatMap((s) => s.topics as readonly string[]).sort(), topics);
+  for (const s of STRUCTURES) for (const t of s.topics) assert.match(readFileSync(new URL(t + '.md', dir), 'utf8'), new RegExp(`^subject: ${s.subject}\\s`), t);
+});
+
+test('town light: none due, some fixed, all fixed, some missed', () => {
+  const dam = 'hydraulics/dams-hydrology', gate = 'hydraulics/fluid-flow';
+  const due = (...ids: string[]) => ids.map((id) => ({ id, topic: dam }));
+  const did = (result: 'right' | 'guess' | 'miss', ...ids: string[]) => ids.map((id) => ({ id, topic: dam, result }));
+  const fresh = townLight([], []);
+  assert.equal(Object.keys(fresh).length, 9);
+  assert.ok(Object.values(fresh).every((l) => l.power === 1), 'a new reviewer sees every light on');
+  assert.deepEqual(townLight(due('a', 'b', 'c'), []).dam, { due: 3, fixed: 0, missed: 0, power: 0 }, 'nothing fixed yet');
+  assert.deepEqual(townLight(due('a', 'b'), did('right', 'c', 'd')).dam, { due: 2, fixed: 2, missed: 0, power: .5 });
+  assert.deepEqual(townLight([], did('right', 'a', 'b', 'c')).dam, { due: 0, fixed: 3, missed: 0, power: 1 }, 'all fixed');
+  assert.deepEqual(townLight([], did('miss', 'a', 'b')).dam, { due: 0, fixed: 0, missed: 2, power: 0 }, 'missing everything lights nothing');
+  assert.equal(townLight([], [...did('right', 'a'), ...did('miss', 'b')]).dam.power, .5, 'a miss keeps its share of the light off');
+  assert.deepEqual(townLight(due('a'), did('guess', 'b')).dam, { due: 1, fixed: 0, missed: 0, power: 0 }, 'a guess counts on neither side');
+  assert.deepEqual(townLight([], [...did('miss', 'a'), ...did('right', 'a')]).dam, { due: 0, fixed: 1, missed: 0, power: 1 }, 'the latest answer counts');
+  const mixed = townLight([...due('a'), { id: 'x', topic: 'u/abc123' }], [{ id: 'g', topic: gate, result: 'right' }]);
+  assert.equal(mixed.gate.power, 1, 'structures do not share light');
+  assert.equal(Object.values(mixed).reduce((n, l) => n + l.due, 0), 1, 'a topic a user wrote has no structure');
+});
+
+test('town outcomes: what one answer does to its structure', () => {
+  const dam = 'hydraulics/dams-hydrology', due = [{ id: 'a', topic: dam }, { id: 'b', topic: dam }];
+  const o = outcomes(due[0], due, [])!;
+  assert.equal(o.id, 'dam');
+  assert.equal(o.before.dam.power, 0);
+  assert.deepEqual([o.after.right, o.after.miss, o.after.guess].map((l) => [l.due, l.fixed, l.missed, l.power]), [[1, 1, 0, .5], [1, 0, 1, 0], [1, 0, 0, 0]]);
+  assert.equal(outcomes({ id: 'new', topic: dam }, [], [])!.after.miss.power, 0, 'a practice miss shows too');
+  assert.equal(outcomes({ id: 'x', topic: 'u/abc123' }, [], []), null);
+});
+
+test('town shapes are whole triangles with real numbers', () => {
+  const ok = (v: number[]) => v.length > 0 && v.length % (3 * VERTEX) === 0 && v.every(Number.isFinite);
+  assert.ok(ok(world()));
+  for (const s of STRUCTURES) for (const d of [0, .3, 1]) for (const seen of [0, .6, 1]) assert.ok(ok(structure(s.id, d, 1, seen)), `${s.id} at ${d}`);
 });
