@@ -35,6 +35,7 @@ npm run check:rls      # signs up two throwaway users and confirms neither can s
 2. In Supabase Auth, set the Site URL to the app's address and change the "Confirm signup" email link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`.
 3. Import content with the project's URL and service role key.
 4. Deploy to Vercel with `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. The service role key is only for the import script; never give it to the app.
+5. `vercel.json` runs the app in Mumbai (`bom1`), next to the database. If the database moves, change it too.
 
 ## Private notes
 

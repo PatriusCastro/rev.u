@@ -35,12 +35,13 @@ function StartStop({ n, action, main, tile, title, sub, button }: { n: number; a
 export default async function Today() {
   const { supabase } = await session();
   const today = dayOf();
-  const [{ data: profile }, { data: due }, { data: recent }, { data: open }, data] = await Promise.all([
+  const [{ data: profile }, { data: due }, { data: recent }, { data: open }, data, town] = await Promise.all([
     supabase.from('profiles').select('exam_date').single(),
     supabase.from('repeats').select('question_id, interval, questions!inner(topic_id)').is('cleared_at', null).lte('due', today),
     supabase.from('daily_answers').select('day, answered').gte('day', addDays(today, -400)),
     supabase.from('attempts').select('id, question_ids, answers(question_id)').eq('mode', 'repeat').is('finished_at', null).gte('started_at', `${today}T00:00:00+08:00`).order('started_at', { ascending: false }).limit(1),
     topicStats(supabase),
+    townState(supabase),
   ]);
   if (!profile?.exam_date) redirect('/setup');
 
@@ -76,7 +77,6 @@ export default async function Today() {
   const promote = !dueCount && !done;
 
   const showTown = (await cookies()).get('revu_town')?.value !== 'off';
-  const town = await townState(supabase);
   const structures = townStructures(town, data);
   const finished = town.repeatsDone && !due?.length; // today's repeats are all answered
   const note = finished ? await townNote(supabase) : null;

@@ -7,7 +7,7 @@ type Options = { damage: Damage; seen: number; tags: Record<string, HTMLElement 
 export type Scene = NonNullable<ReturnType<typeof createTown>>;
 
 const IDS = Object.keys(AT) as StructureId[];
-const IDLE_MS = 32; // idle drawing stays at 30 frames a second or less
+const IDLE_MS = 48, DANCE_MS = 32; // at rest the town draws 20 times a second, and 30 while someone dances
 const HOME = { angle: .52, pitch: .62, zoom: 1, x: 0, z: -1 }, PLAN = { ...HOME, angle: 0, pitch: 1.5707 };
 const SHADOW = 2048;
 
@@ -90,7 +90,7 @@ export function createTown(onLost: () => void) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const off = new AbortController(), on = { signal: off.signal };
   const fleet = cars(), dust: Dust[] = [], dancing: Partial<Record<StructureId, number>> = {}, pointers = new Map<number, [number, number]>();
-  let host: HTMLElement | null = null, o: Options, plan = false, visible = true, raf = 0, last = 0, drawn = 0, moved = 0, posed = -1;
+  let host: HTMLElement | null = null, o: Options, plan = false, visible = true, raf = 0, last = 0, drawn = 0, moved = 0, posed = -1, placed = '';
   let damage: Damage, night = 0, scale = 1, basis = { r: [1, 0, 0], u: [0, 1, 0], b: [0, 0, 1], t: [0, 1.5, 0] }, center = [0, 0];
   const want = { ...HOME }, cam = { ...HOME };
   const target = () => (IDS.some((id) => o.damage[id] > 0) ? .58 : .9); // dusk while something is due, night once every lamp is on
@@ -111,7 +111,10 @@ export function createTown(onLost: () => void) {
   };
   /** Puts each marker over its structure, then pushes apart any that would share a tap area. */
   function placeTags() {
-    const w = host!.clientWidth, h = host!.clientHeight, at = IDS.map((id) => project(AT[id]));
+    const w = host!.clientWidth, h = host!.clientHeight, view = [w, h, scale, cam.angle, cam.pitch, cam.x, cam.z].map((n) => n.toFixed(4)).join();
+    if (view === placed) return; // the view has not moved, so neither have they
+    placed = view;
+    const at = IDS.map((id) => project(AT[id]));
     for (let k = 0; k < 14; k++) {
       for (let i = 0; i < at.length; i++) for (let j = 0; j < i; j++) {
         const dx = at[i][0] - at[j][0], dy = at[i][1] - at[j][1], gap = Math.hypot(dx, dy) || 1, push = (46 - gap) / 2;
@@ -126,9 +129,12 @@ export function createTown(onLost: () => void) {
     const calm = motion.matches, t = calm ? 0 : ms / 1000, ease = (rate: number) => (calm ? 1 : 1 - Math.exp(-dt * rate));
     for (const k of ['angle', 'pitch', 'zoom', 'x', 'z'] as const) cam[k] = mix(cam[k], want[k], ease(5));
     night = mix(night, target(), ease(1.6));
+    for (const id of IDS) if (dancing[id] && (dancing[id] -= dt) <= 0) { delete dancing[id]; posed = -1; }
+    // Residents and the dam's leaks move about 10 times a second, which is plenty for fanning and yawning, and every frame when someone dances.
+    const pose = calm || posed < 0 || t - posed > .08 || Object.keys(dancing).length > 0;
     for (const id of IDS) {
       const goal = o.damage[id], still = damage[id] === goal;
-      if (still && !(id === 'dam' && goal > .04 && !calm)) continue; // the dam's leaks keep moving
+      if (still && !(id === 'dam' && goal > .04 && !calm && pose)) continue; // the dam's leaks keep moving
       damage[id] = mix(damage[id], goal, ease(2.6));
       if (Math.abs(damage[id] - goal) < .004) damage[id] = goal;
       paint.upload(id, structure(id, damage[id], t, o.seen));
@@ -136,9 +142,7 @@ export function createTown(onLost: () => void) {
     lastDamage = { ...damage };
     if (!calm) drive(fleet, dust, dt, damage.bridge);
     paint.upload('moving', moving(fleet, dust, t));
-    for (const id of IDS) if (dancing[id] && (dancing[id] -= dt) <= 0) { delete dancing[id]; posed = -1; }
-    // Residents move about 12 times a second, which is plenty for fanning and yawning, and every frame when they dance.
-    if (calm || posed < 0 || t - posed > .08 || Object.keys(dancing).length) { paint.upload('people', people(o.damage, dancing, t, o.focus)); posed = t; }
+    if (pose) { paint.upload('people', people(o.damage, dancing, t, o.focus)); posed = t; }
     const view = lens(); // sets the basis too
     paint.draw(basis, view, night);
     placeTags();
@@ -147,8 +151,8 @@ export function createTown(onLost: () => void) {
   const busy = () => pointers.size > 0 || dust.length > 0 || IDS.some((id) => damage[id] !== o.damage[id]) || Math.abs(cam.zoom - want.zoom) + Math.abs(cam.angle - want.angle) + Math.abs(cam.pitch - want.pitch) > .004;
   function frame(ms: number) {
     raf = 0;
-    if (motion.matches || busy() || ms - drawn >= IDLE_MS) {
-      render(ms, last ? Math.min(.05, (ms - last) / 1000) : 0);
+    if (motion.matches || busy() || ms - drawn >= (Object.keys(dancing).length ? DANCE_MS : IDLE_MS)) {
+      render(ms, last ? Math.min(.1, (ms - last) / 1000) : 0);
       last = drawn = ms;
     }
     if (!motion.matches) wake(); // reduced motion: one still frame until something changes
