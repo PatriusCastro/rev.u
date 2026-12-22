@@ -9,7 +9,7 @@ Flow $q$ (veh/h) equals density $k$ (veh/km) times space mean speed $v$ (km/h).
 
 $$q = kv$$
 
-Average headway is $h = \dfrac{3600}{q}$ seconds. Average spacing is $s = \dfrac{1000}{k}$ metres.
+Average headway is $h = \dfrac{3600}{q}$ seconds. Average spacing is $s = \dfrac{1000}{k}$ meters.
 
 ## Greenshields model
 Speed falls in a straight line as density rises:
@@ -48,7 +48,7 @@ Severity ratio $= \dfrac{\text{fatal} + \text{injury accidents}}{\text{total acc
 ## Pavements
 Rigid, corner load (Goldbeck): $t = \sqrt{\dfrac{3W}{f}}$, with $W$ in N, $f$ the allowable flexural stress in MPa, $t$ in mm.
 
-Flexible, CBR formula (SI form): $t = \sqrt{P\left(\dfrac{17.8}{CBR} - \dfrac{1}{\pi p}\right)}$, with wheel load $P$ in N, tyre pressure $p$ in MPa, $t$ in mm above the layer of that CBR.
+Flexible, CBR formula (SI form): $t = \sqrt{P\left(\dfrac{17.8}{CBR} - \dfrac{1}{\pi p}\right)}$, with wheel load $P$ in N, tire pressure $p$ in MPa, $t$ in mm above the layer of that CBR.
 
 Equivalent single axle loads: $ESAL = \sum (\text{axles} \times LEF)$ per day, times 365 times the design years.
 

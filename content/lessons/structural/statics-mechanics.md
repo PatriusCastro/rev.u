@@ -49,4 +49,4 @@ A 5 m simply supported beam carries 8 kN/m over its full span. Find the maximum 
 - Using the deeper side as $b$ in $I = bh^3/12$. $h$ is the depth in the direction of bending.
 - Using rpm directly as $f$ in $P = 2\pi f T$.
 - Forgetting a gap in a thermal problem, or forgetting $K$ in Euler's formula.
-- Splitting a uniform load wrongly between supports. Its resultant acts at the centre of the loaded length.
+- Splitting a uniform load wrongly between supports. Its resultant acts at the center of the loaded length.

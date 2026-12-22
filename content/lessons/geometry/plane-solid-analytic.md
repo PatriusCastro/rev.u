@@ -9,7 +9,7 @@ Three sides known: Heron's formula, with $s$ the half-perimeter.
 
 $$A = \sqrt{s(s-a)(s-b)(s-c)}$$
 
-Circles touching each other from outside: the distance between two centres is the sum of their radii.
+Circles touching each other from outside: the distance between two centers is the sum of their radii.
 
 ## Quadrilaterals and circles
 Cyclic quadrilateral (all corners on a circle), sides $a, b, c, d$: Brahmagupta's formula.

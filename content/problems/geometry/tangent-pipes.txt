@@ -1,9 +1,9 @@
 topic: geometry/plane-solid-analytic
 title: Three pipes touching
 answer: C
-hint: Each side of the triangle joins two centres. How far apart are the centres of two touching circles?
+hint: Each side of the triangle joins two centers. How far apart are the centers of two touching circles?
 
-Three round pipes with radii 3 cm, 5 cm and 7 cm are laid side by side so that each pipe touches the other two from outside. What is the area of the triangle formed by joining their centres?
+Three round pipes with radii 3 cm, 5 cm and 7 cm are laid side by side so that each pipe touches the other two from outside. What is the area of the triangle formed by joining their centers?
 
 A. 6.50 cm²    B. 40.00 cm²    C. 39.69 cm²    D. 79.37 cm²
 

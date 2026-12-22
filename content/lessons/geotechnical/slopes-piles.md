@@ -12,7 +12,7 @@ A long slope at angle $\beta$ with a failure plane parallel to the surface at de
 - Seepage parallel to the slope, water at the surface, $c = 0$: $FS = \dfrac{\gamma'}{\gamma_{sat}}\cdot\dfrac{\tan\phi}{\tan\beta}$, with $\gamma' = \gamma_{sat} - 9.81$. This is roughly half the dry value.
 
 ## Planar failure (Culmann wedge)
-A slope of height $H$ and face angle $\beta$ slides on a plane at angle $\theta$ through the toe. Per metre of slope:
+A slope of height $H$ and face angle $\beta$ slides on a plane at angle $\theta$ through the toe. Per meter of slope:
 
 $$W = \dfrac{1}{2}\gamma H^2\,\dfrac{\sin(\beta - \theta)}{\sin\beta\,\sin\theta}, \qquad L = \dfrac{H}{\sin\theta}$$
 

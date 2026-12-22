@@ -1,9 +1,9 @@
 topic: structural/prestressed
-title: Bottom fibre stress at transfer
+title: Bottom fiber stress at transfer
 answer: A
-hint: At transfer only the beam's own weight acts. Add the axial, eccentric and self-weight terms at the bottom fibre.
+hint: At transfer only the beam's own weight acts. Add the axial, eccentric and self-weight terms at the bottom fiber.
 
-A pretensioned beam for a pedestrian overpass in Cebu is 300 mm wide and 600 mm deep and spans 9 m, simply supported. The initial prestress at transfer is 1200 kN with the strands 180 mm below the centroid, constant along the span. Concrete weighs 24 kN/m³. Take compression as negative. Find the bottom fibre stress at midspan at transfer.
+A pretensioned beam for a pedestrian overpass in Cebu is 300 mm wide and 600 mm deep and spans 9 m, simply supported. The initial prestress at transfer is 1200 kN with the strands 180 mm below the centroid, constant along the span. Concrete weighs 24 kN/m³. Take compression as negative. Find the bottom fiber stress at midspan at transfer.
 
 A. 16.24 MPa compression    B. 18.67 MPa compression    C. 2.90 MPa tension    D. 9.57 MPa compression
 

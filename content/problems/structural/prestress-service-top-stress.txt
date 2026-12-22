@@ -1,9 +1,9 @@
 topic: structural/prestressed
-title: Top fibre stress at service after losses
+title: Top fiber stress at service after losses
 answer: B
 hint: Reduce the initial force by the losses first, and include the girder's own weight in the service moment.
 
-A post-tensioned roof girder is 350 mm wide and 750 mm deep and spans 12 m, simply supported. The initial prestress is 1800 kN and total losses are 18%. The tendon sits 250 mm below the centroid along the whole span. Besides its own weight (concrete 23.5 kN/m³), the girder carries a superimposed service load of 22 kN/m. Take compression as negative. Find the top fibre stress at midspan under full service load.
+A post-tensioned roof girder is 350 mm wide and 750 mm deep and spans 12 m, simply supported. The initial prestress is 1800 kN and total losses are 18%. The tendon sits 250 mm below the centroid along the whole span. Besides its own weight (concrete 23.5 kN/m³), the girder carries a superimposed service load of 22 kN/m. Take compression as negative. Find the top fiber stress at midspan under full service load.
 
 A. 8.60 MPa compression    B. 9.83 MPa compression    C. 6.45 MPa compression    D. 14.22 MPa compression
 

@@ -1,5 +1,5 @@
 topic: hydraulics/hydrodynamics
-title: Two tanks levelling out
+title: Two tanks leveling out
 answer: D
 hint: Both water surfaces move, so the head difference falls faster than in a single tank. Use an equivalent area.
 
