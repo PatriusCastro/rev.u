@@ -168,9 +168,9 @@ export default async function Today() {
         <div className="grp" style={{ gap: 20 }}>
           <div className="bento">
             <div className="card"><Ring value={doneToday / target} label={`${Math.round((100 * doneToday) / Math.max(1, target))}%`} /><div><span className="t">{doneToday} of {target}</span><span className="sub">problems today</span></div></div>
-            <Link className="card" href="/setup" aria-label={`${daysLeft} days to the exam on ${examDay}. Change exam date`}>
+            <Link className="card" href="/setup">
               <div className="num">{daysLeft}</div>
-              <div><span className="t">{daysLeft === 1 ? 'day' : 'days'} to the exam</span><span className="sub">{examDay} <Pencil {...ic} size={13} className="chev" /></span></div>
+              <div><span className="t">{daysLeft === 1 ? 'day' : 'days'} to the exam</span><span className="sub">{examDay} <Pencil {...ic} size={13} className="chev" /><span className="sr-only">Change exam date</span></span></div>
             </Link>
           </div>
           <div className="card wk">

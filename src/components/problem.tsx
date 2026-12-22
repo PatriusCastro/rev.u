@@ -65,6 +65,7 @@ export function Problem(p: ProblemProps) {
     if (!result) return;
     const box = page.current!, top = box.getBoundingClientRect(), said = box.querySelector('.after')!, first = said.nextElementSibling!;
     const under = first.getBoundingClientRect().bottom + 8 - (top.bottom - box.querySelector('.dock')!.clientHeight), room = said.getBoundingClientRect().top - top.top - 12;
+    (said as HTMLElement).focus({ preventScroll: true }); // the tapped choice is disabled now; the next Tab goes on from here
     if (under > 0) box.scrollBy({ top: Math.min(under, room), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }, [result]);
 
@@ -113,6 +114,7 @@ export function Problem(p: ProblemProps) {
                   <button className="btn txt" onClick={() => setHint(!hint)} aria-expanded={hint}><Lightbulb {...ic} />{hint ? 'Hide the hint' : 'Show a hint'}</button>
                   <button className="btn txt" disabled={pending} onClick={() => send('')}><BookOpen {...ic} />Show me how</button>
                 </div>
+                <p className="sub flat">“Show me how” brings it back tomorrow.</p>
                 {hint && <div className="hint" dangerouslySetInnerHTML={{ __html: p.hintHtml }} />}
               </>
             )}
@@ -130,7 +132,7 @@ export function Problem(p: ProblemProps) {
             )}
           </div>
           {error && !result && <p className="alert" role="alert">{error}</p>}
-          {outcome && <div className="after">{p.town ? <Reply id={p.town.id} mood={outcome} tone={tone}>{said}</Reply> : <div className={'fb ' + tone} role="status">{said}</div>}</div>}
+          {outcome && <div className="after" tabIndex={-1}>{p.town ? <Reply id={p.town.id} mood={outcome} tone={tone}>{said}</Reply> : <div className={'fb ' + tone} role="status">{said}</div>}</div>}
           {!learn && map}
           {result && (
             <div className="grp">

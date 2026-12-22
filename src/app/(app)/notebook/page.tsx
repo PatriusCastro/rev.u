@@ -58,7 +58,7 @@ export default async function Notebook({ searchParams }: PageProps<'/notebook'>)
           )}
         </div>
         {dueNow > 0 && (
-          <form action={startRepeats}><Submit className="btn pri full" pendingText="Starting…"><Repeat {...ic} />Redo {dueNow} due {dueNow === 1 ? 'problem' : 'problems'}</Submit></form>
+          <form className="dock" action={startRepeats}><Submit className="btn pri full" pendingText="Starting…"><Repeat {...ic} />Redo {dueNow} due {dueNow === 1 ? 'problem' : 'problems'}</Submit></form>
         )}
       </div></div>
     </main>

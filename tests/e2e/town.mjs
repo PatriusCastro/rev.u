@@ -145,12 +145,12 @@ const PARTS = {
     const page = await reviewer('notes', { 'structural/timber': 2 }); await page.home();
     const said = async (at = '.says') => { await page.waitForFunction((q) => document.querySelector(q + ' q')?.textContent, at); return page.textContent(at + ' p'); };
     const first = await said(); await page.screenshot({ path: shots + 'res-today-dark.png' });
-    check('one resident on Today, from the structure with repeats due', await page.locator('.says').count() === 1 && first.startsWith('Tita Luz, innkeeper'), first);
-    await page.home(); const second = await said(); check('the next visit has another line', second !== first && second.startsWith('Tita Luz'), second);
+    check('one resident on Today, from the structure with repeats due', await page.locator('.says').count() === 1 && first.startsWith('Ate Grace, innkeeper'), first);
+    await page.home(); const second = await said(); check('the next visit has another line', second !== first && second.startsWith('Ate Grace'), second);
     await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**');
-    check('the resident is on the problem', (await said()).startsWith('Tita Luz'));
+    check('the resident is on the problem', (await said()).startsWith('Ate Grace'));
     check('the problem names its place and why it is there', await page.innerText('.place b') === 'Seaside inn' && await page.innerText('.place .sub') === 'Its timber posts and joists'); await page.screenshot({ path: shots + 'res-problem.png' });
-    await answer(page, true); const after = await said('.reply'); check('and thanks the engineer after the answer', after.includes('Engineer') && after.endsWith('Tita Luz, innkeeper'), after);
+    await answer(page, true); const after = await said('.reply'); check('and thanks the engineer after the answer', after.includes('Engineer') && after.endsWith('Ate Grace, innkeeper'), after);
     await page.waitForTimeout(1300); await page.screenshot({ path: shots + 'res-answer.png' });
     await page.click('.next'); await page.waitForSelector('.townans', { state: 'detached' }); await answer(page, true); const again = await said('.reply');
     check('two answers in a row get different lines', again !== after, again);
@@ -173,6 +173,7 @@ const PARTS = {
     const page = await reviewer('moment', { 'structural/analysis': 3 }), ctx = page.context(), small = { width: 360, height: 640 };
     await page.setViewportSize(small); await page.home();
     await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**'); await page.waitForTimeout(500);
+    const ids = (await rest(`attempts?select=question_ids&id=eq.${page.url().split('/')[4].split('?')[0]}`))[0].question_ids;
     const wrongKey = async () => { const [a] = await rest(`attempts?select=question_ids,answers(question_id)&id=eq.${page.url().split('/')[4].split('?')[0]}`), done = a.answers.map((x) => x.question_id); return 'ABCD'.replace(questions.find((q) => q.id === a.question_ids.find((x) => !done.includes(x))).answer, '')[0]; };
     const title = await page.textContent('h1'), key = await wrongKey(), pick = `.opts button:has(i:text-is("${key}"))`;
     await ctx.setOffline(true); await page.click(pick); await page.waitForSelector('.alert');
@@ -192,13 +193,22 @@ const PARTS = {
     await page.click('.next'); await page.waitForSelector('.reply', { state: 'detached' }); const second = await page.textContent('h1'), again = `.opts button:has(i:text-is("${await wrongKey()}"))`;
     await page.route('**/attempt/**', async (r) => { if (r.request().method() !== 'POST') return r.continue(); await r.fetch(); await r.abort(); }); await page.click(again); await page.waitForSelector('.alert'); await page.unroute('**/attempt/**');
     await page.click(again); await page.waitForFunction((t) => document.querySelector('h1').textContent !== t, second); check('a lost reply does not block the set', true);
+    const third = `.opts button:has(i:text-is("${questions.find((q) => q.id === ids[2]).answer}"))`; await page.waitForSelector('.opts button:not(:disabled)'); check('Show me how says it comes back', await page.isVisible('text=“Show me how” brings it back tomorrow.'));
+    await page.focus(third); await page.keyboard.press('Enter'); await page.waitForSelector('.reply'); check('keyboard: focus goes to the reply, not back to the page', await page.evaluate(() => document.activeElement.matches('.after')));
+    await page.click('.next'); await page.waitForSelector('.rows'); await page.waitForTimeout(400); const rows = await page.locator('.rows .stage').allInnerTexts();
+    check('the summary lists the missed ones first', rows.length === 3 && rows.slice(0, 2).every((r) => r.includes('tomorrow')) && rows[2].includes('3 days'), rows.join(' | ')); check('and Back to Today is in view', (await y('.dock .btn'))[1] <= 640); await page.screenshot({ path: shots + 'moment-summary.png' });
+    const slow = await ctx.newCDPSession(page); await page.home(); await slow.send('Network.enable'); await slow.send('Network.emulateNetworkConditions', { offline: false, latency: 1200, downloadThroughput: 1e5, uploadThroughput: 5e4 });
+    await page.click('nav a[href="/subjects"]'); await page.waitForTimeout(400); check('slow data: the tapped item lights up at once', new URL(page.url()).pathname === '/' && await page.evaluate(() => { const bg = (h) => getComputedStyle(document.querySelector('nav a[href="' + h + '"]:not(.brand)')).backgroundColor; return bg('/subjects') === 'rgb(227, 242, 236)' && bg('/') === 'rgba(0, 0, 0, 0)'; })); await page.screenshot({ path: shots + 'moment-loading.png' });
+    await page.waitForSelector('.subj'); const card = await page.locator('.subj', { hasText: 'Structural' }).innerText(); check('a subject ring counts topics started', /1\/7/.test(card) && /1 of 7 topics started, 33% right so far/.test(card), card.replace(/\n/g, ' ')); await page.screenshot({ path: shots + 'moment-subjects.png' });
+    check('no page errors', page.errors.length === 0, page.errors.join('; '));
+  },
+  async 'small phone: buttons in view'() {
+    const small = { width: 360, height: 640 };
     const fresh = await reviewer('first', {}, { viewport: small }); await fresh.home(); await fresh.waitForTimeout(500);
     const start = await fresh.locator('.townfoot button:has-text("Start practice")').boundingBox(), bar = await fresh.locator('nav.nav').boundingBox();
     check('a first visit on a small phone shows Start practice', !!start && start.y + start.height <= bar.y, start && `ends at ${Math.round(start.y + start.height)}, bar at ${Math.round(bar.y)}`); check('and only once', await fresh.locator('button:has-text("Start practice")').count() === 1); await fresh.screenshot({ path: shots + 'moment-first-360.png' });
-    const slow = await ctx.newCDPSession(page); await page.home(); await slow.send('Network.enable'); await slow.send('Network.emulateNetworkConditions', { offline: false, latency: 1200, downloadThroughput: 1e5, uploadThroughput: 5e4 });
-    await page.click('nav a[href="/subjects"]'); await page.waitForTimeout(400); check('slow data: the tapped item lights up at once', new URL(page.url()).pathname === '/' && await page.evaluate(() => { const bg = (h) => getComputedStyle(document.querySelector('nav a[href="' + h + '"]:not(.brand)')).backgroundColor; return bg('/subjects') === 'rgb(227, 242, 236)' && bg('/') === 'rgba(0, 0, 0, 0)'; })); await page.screenshot({ path: shots + 'moment-loading.png' });
-    await page.waitForSelector('.subj'); const card = await page.locator('.subj', { hasText: 'Structural' }).innerText(); check('a subject ring counts topics started', /1\/7/.test(card) && /1 of 7 topics started, 0% right so far/.test(card), card.replace(/\n/g, ' ')); await page.screenshot({ path: shots + 'moment-subjects.png' });
-    check('no page errors', page.errors.length === 0, page.errors.join('; '));
+    const many = await reviewer('many', { 'structural/analysis': 9 }, { viewport: small }); await many.goto(BASE + '/notebook'); await many.waitForTimeout(600); const redo = await many.locator('.dock .btn').boundingBox(), foot = await many.locator('nav.nav').boundingBox();
+    check('the notebook keeps its start button in view above the bar', redo.y + redo.height <= foot.y && redo.y > 0, Math.round(redo.y)); await many.screenshot({ path: shots + 'moment-notebook.png' });
   },
   async 'a set walks the town'() {
     const page = await reviewer('walk', { 'structural/timber': 1, 'hydraulics/dams-hydrology': 2, 'structural/analysis': 1, 'hydraulics/hydrodynamics': 1 }); await page.home();

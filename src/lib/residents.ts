@@ -50,7 +50,7 @@ export const RESIDENTS: Record<StructureId, Resident> = {
     'The crane waved at me. It was probably the wind.',
     'I can see my homework. It was upside down.',
   ] },
-  school: { name: 'Ma’am Celia', role: 'teacher', dark: [
+  school: { name: 'Teacher Joy', role: 'night class', dark: [
     'I drew the moon on the board. It is our best lamp so far.',
     'Night class is now a story circle. The chicken has a question.',
     'I graded a paper by candle. It was the lunch menu.',
@@ -59,7 +59,7 @@ export const RESIDENTS: Record<StructureId, Resident> = {
     'You may all put down your light bulb drawings. They were lovely.',
     'I can read the lunch menu now. I gave it a nine.',
   ] },
-  inn: { name: 'Tita Luz', role: 'innkeeper', dark: [
+  inn: { name: 'Ate Grace', role: 'innkeeper', dark: [
     'I am calling it a candlelight dinner. The guests are impressed.',
     'I folded the towels into swans in the dark. They are potatoes.',
     'They asked for a sea view. I gave them a sea sound.',
@@ -68,7 +68,7 @@ export const RESIDENTS: Record<StructureId, Resident> = {
     'The towel potatoes are swans again.',
     'A guest asked for the candles again. I pretended to dust.',
   ] },
-  road: { name: 'Mang Dodong', role: 'jeepney driver', dark: [
+  road: { name: 'Kuya Ben', role: 'jeepney driver', dark: [
     'I parked. The jeepney needed a nap, and so did I.',
     'The radio and I know all the songs now.',
     'A firefly offered to guide me. It went to a mango tree.',
@@ -77,7 +77,7 @@ export const RESIDENTS: Record<StructureId, Resident> = {
     'The jeepney is humming. The engine is off.',
     'The firefly wants its old job back. We shook hands.',
   ] },
-  cross: { name: 'Kuya Nilo', role: 'traffic enforcer', dark: [
+  cross: { name: 'Jun', role: 'traffic enforcer', dark: [
     'The signal is off, so I am directing two ducks. They are very polite.',
     'I waved at a car for a minute. It was a bush.',
     'My whistle and I are having a quiet evening.',
@@ -91,28 +91,28 @@ export const RESIDENTS: Record<StructureId, Resident> = {
 /** Said to the reviewer, the town's engineer, straight after an answer: thanks when it is right, news when it is not. */
 export const AFTER: Record<Result, readonly string[]> = {
   miss: [
-    'No rush, Engineer. The cat is enjoying the candle.',
+    'Engineer, the light is resting. So is the cat. No rush.',
     'Engineer, the steps are just below. I will hold the candle.',
-    'It is all right, Engineer. Sit with us. There is ice cream soup.',
+    'Engineer, sit with us. There is ice cream soup.',
     'Engineer, we have plenty of candle. See you tomorrow.',
-    'Engineer, the cat blinked at you slowly. That means it likes you.',
-    'Thank you for looking, Engineer. We will keep a chair for you.',
+    'Engineer, the cat blinked at you slowly. It likes you.',
+    'Thank you for trying, Engineer. Your chair is still here.',
   ],
   right: [
-    'Thank you, Engineer. The chicken is dancing. We did not teach it that.',
+    'Thank you, Engineer. The chicken is dancing.',
     'Thank you, Engineer. Someone clapped. Then everyone did.',
-    'Thank you, Engineer. The cat has moved to the lamp. High praise.',
-    'We all saw that, Engineer. Even the carabao looked up. Thank you.',
-    'Thank you, Engineer. I can see my soup now. It has carrots.',
-    'Thank you, Engineer. I am telling everyone, starting with the ducks.',
-    'Engineer, we saved you the good chair. Thank you.',
-    'Thank you, Engineer. I waved at the light. It did not wave back.',
+    'Thank you, Engineer. I can see my soup. It has carrots.',
+    'Thank you, Engineer. Even the carabao looked up.',
+    'Thank you, Engineer. We saved you the good chair.',
+    'Thank you, Engineer. I am telling the ducks first.',
+    'Thank you, Engineer. I waved at the light bulb.',
+    'Thank you, Engineer. The cat approves. That is rare.',
   ],
   guess: [
-    'Engineer, the bulb is blinking at me, but we are friends now.',
+    'Engineer, the bulb is blinking. We are being patient.',
     'Engineer, the cat opened one eye. That is a maybe.',
-    'The bulb is thinking about it, Engineer. We are being patient.',
-    'Thank you, Engineer. Lucky days are welcome here too.',
+    'Engineer, the light came to say hello. It will be back.',
+    'Thank you, Engineer. Lucky days are welcome here.',
   ],
 };
 

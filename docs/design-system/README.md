@@ -132,7 +132,7 @@ Easing for everything: `cubic-bezier(.2, .8, .2, 1)`.
 
 Nothing loops, and nothing moves without a reason. The town on Today is the one exception: its cars, boats and leaking water keep moving. These limits hold it in place:
 
-- It draws 20 frames a second when nobody is touching it, 30 while residents dance, and stops when it is off screen or the tab is hidden.
+- It draws 20 frames a second when nobody is touching it, 30 while residents dance, and stops when it is off screen or the tab is hidden. It holds still while the page scrolls.
 - Under reduced motion it is a still picture, redrawn only when its state or the view changes.
 - It loads after the page is usable, and the plain [RepeatsCard](components/RepeatsCard.md) stands in whenever it cannot be drawn.
 - Nothing else in the product may use it as a reason to loop.
