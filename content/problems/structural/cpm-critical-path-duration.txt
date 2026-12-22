@@ -1,4 +1,4 @@
-topic: structural/design-construction
+topic: structural/construction-management
 title: Project duration by the critical path
 answer: C
 hint: List every chain of activities from the first to the last. The project takes as long as the longest chain.

@@ -25,6 +25,7 @@ export function Problem(p: ProblemProps) {
   const [picked, setPicked] = useState<string | null>(p.saved ?? null);
   const [result, setResult] = useState<Extract<AnswerResult, { correct: boolean }> | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [guess, setGuess] = useState(false);
   const [hint, setHint] = useState(false);
   const [shown, setShown] = useState(1);
   const mock = p.mode === 'mock';
@@ -39,7 +40,7 @@ export function Problem(p: ProblemProps) {
     router.refresh();
   };
   const send = (choice: string, then?: () => void | Promise<void>) => start(async () => {
-    const r = await submitAnswer(p.attemptId, p.questionId, choice);
+    const r = await submitAnswer(p.attemptId, p.questionId, choice, guess);
     if ('error' in r) { setError(r.error); if (r.over) router.refresh(); return; }
     if ('saved' in r) { setError(null); if (then) await then(); else router.refresh(); return; }
     setResult(r);
@@ -68,6 +69,7 @@ export function Problem(p: ProblemProps) {
             {p.figure && <div className="card figc fig" dangerouslySetInnerHTML={{ __html: p.figure }} />}
           </div>
           <div className="grp">
+            {!mock && <label className="check"><input type="checkbox" checked={guess} disabled={!!result || pending} onChange={(e) => setGuess(e.target.checked)} />I am guessing</label>}
             <div className="opts">
               {p.choices.map((c) => (
                 <button key={c.key} className={state(c.key) || (pending && picked === c.key ? 'saving' : undefined)} disabled={!!result || pending} aria-busy={pending && picked === c.key} aria-pressed={mock ? picked === c.key : undefined} onClick={() => choose(c.key)}>

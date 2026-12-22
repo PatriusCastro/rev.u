@@ -15,7 +15,7 @@ export default async function Attempt({ params, searchParams }: PageProps<'/atte
   const { supabase } = await session();
   const [{ data: attempt }, { data: answers }] = await Promise.all([
     supabase.from('attempts').select('id, mode, question_ids, minutes, started_at, finished_at, quizzes(title)').eq('id', id).maybeSingle(),
-    supabase.from('answers').select('question_id, choice, correct').eq('attempt_id', id),
+    supabase.from('answers').select('question_id, choice, correct, guessed').eq('attempt_id', id),
   ]);
   if (!attempt) notFound();
 
@@ -84,7 +84,8 @@ export default async function Attempt({ params, searchParams }: PageProps<'/atte
             ? `${right} of ${ids.length} right in ${quiz}. Missed problems are in your notebook.`
             : mock
             ? `${right} of ${ids.length} right. The pass mark is ${PASS_MARK}% average, with no subject under 50%. Missed problems are in your notebook.`
-            : right === ids.length ? 'Every one right. Nothing new goes into your notebook.' : 'The ones you missed are in your notebook and come back tomorrow.'}
+            : right === ids.length
+            ? (answers ?? []).some((a) => a.guessed) ? 'Every one right. The ones you guessed are in your notebook to try again.' : 'Every one right. Nothing new goes into your notebook.' : 'The ones you missed are in your notebook and come back tomorrow.'}
         </span>
       </div></div>
       <div className="scroll"><div className="narrow">

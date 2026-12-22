@@ -1,8 +1,8 @@
-subject: struct
+subject: math
 area: Construction
 name: Estimating, scheduling and engineering economy
 minutes: 14
-order: 8
+order: 12
 
 ## PERT durations
 Each activity gets an optimistic time $a$, a most likely time $m$ and a pessimistic time $b$.

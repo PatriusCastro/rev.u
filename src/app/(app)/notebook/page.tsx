@@ -54,7 +54,7 @@ export default async function Notebook({ searchParams }: PageProps<'/notebook'>)
               <StageDots interval={r.interval} />
             </Link>
           )) : (
-            <p className="empty">{rows.length || cleared ? 'Nothing in this group. Check the other tabs.' : 'No mistakes yet. Problems you miss will collect here.'}</p>
+            <p className="empty">{rows.length || cleared ? 'Nothing in this group. Check the other tabs.' : 'No mistakes yet. Problems you miss or guess will collect here.'}</p>
           )}
         </div>
         {dueNow > 0 && (

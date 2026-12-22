@@ -1,17 +1,33 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ArrowRight, BookOpen, ChevronRight, CircleCheck, Clock, Flame, Pencil } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCheck, ChevronRight, CircleCheck, Clock, Flame, Pencil } from 'lucide-react';
 import { Submit } from '@/components/submit';
 import { session } from '@/lib/supabase';
-import { topicStats } from '@/lib/data';
+import { sweepIds, topicStats } from '@/lib/data';
 import { rankTopics, dailyTarget, streak, weekDays, MIN_ANSWERS } from '@/lib/plan';
 import { dayOf, addDays, daysBetween } from '@/lib/schedule';
-import { startPractice, startRepeats } from '@/app/actions';
+import { startPractice, startRepeats, startSweep } from '@/app/actions';
 import { SignOut } from '@/components/sign-out';
 import { AreaIcon, Ring, ic } from '@/components/ui';
 
 const MINUTES_PER_PROBLEM = 2;
 const AGE_LABEL: Record<number, string> = { 1: 'from yesterday', 3: 'from 3 days ago', 7: 'from 7 days ago' };
+
+/** A stop that starts a set. With `main`, it carries the screen's one green button. */
+function StartStop({ n, action, main, tile, title, sub, button }: { n: number; action: () => Promise<void>; main: boolean; tile: React.ReactNode; title: string; sub: string; button: string }) {
+  return (
+    <div className="stop"><span className="node">{n}</span>
+      <form action={action} className={main ? 'card' : undefined}>
+        <Submit className={main ? 'item' : 'card item'}>
+          {tile}
+          <span><span className="t">{title}</span><span className="sub">{sub}</span></span>
+          <ChevronRight {...ic} className="chev" />
+        </Submit>
+        {main && <div style={{ padding: '0 12px 12px' }}><Submit className="btn pri full" pendingText="Starting…">{button}<ArrowRight {...ic} className="mv" /></Submit></div>}
+      </form>
+    </div>
+  );
+}
 
 export default async function Today() {
   const { supabase } = await session();
@@ -25,6 +41,7 @@ export default async function Today() {
   ]);
   if (!profile?.exam_date) redirect('/setup');
 
+  const sweep = (await sweepIds(supabase, profile.exam_date)).length;
   const daysLeft = Math.max(0, daysBetween(today, profile.exam_date));
   const perDay = new Map<string, number>();
   for (const r of recent ?? []) perDay.set(r.day, r.answered);
@@ -47,8 +64,8 @@ export default async function Today() {
   const byId = new Map(data.topics.map((t) => [t.id, t]));
   const practise = ranked[0] && byId.get(ranked[0].id);
   const lesson = byId.get((ranked[1] ?? ranked[0])?.id ?? '');
-  const total = dueCount ? 3 : 2;
-  const offset = dueCount ? 1 : 0;
+  const offset = (dueCount ? 1 : 0) + (sweep ? 1 : 0);
+  const total = offset + 2;
   // Today's target met and nothing due: say so, and make further practice optional rather than the main action.
   const done = !dueCount && doneToday > 0 && doneToday >= target;
   const promote = !dueCount && !done;
@@ -72,7 +89,7 @@ export default async function Today() {
               <div className="hrow"><span className="hchip">Stop 1 of {total}</span><span className="htime"><Clock {...ic} />About {dueCount * MINUTES_PER_PROBLEM} minutes</span></div>
               <div>
                 <span className="htitle">{cont ? `${dueCount} ${dueCount === 1 ? 'repeat' : 'repeats'} left` : `${dueCount} ${dueCount === 1 ? 'repeat' : 'repeats'} due`}</span>
-                <span className="hsub">Problems you missed before. Each one you get right moves a step closer to cleared.</span>
+                <span className="hsub">Problems you missed or guessed before. Each one you get right moves a step closer to cleared.</span>
               </div>
               {!cont && <div className="ages">{ages.map((n, i) => <div key={i}><b>{n}</b>{AGE_LABEL[[1, 3, 7][i]]}</div>)}</div>}
               {cont
@@ -82,24 +99,21 @@ export default async function Today() {
           ) : done ? (
             <div className="card item done"><span className="tile"><CircleCheck {...ic} /></span><span><span className="t">Done for today</span><span className="sub">You worked {doneToday} {doneToday === 1 ? 'problem' : 'problems'}. Anything more is extra.</span></span><span /></div>
           ) : (
-            <div className="card item"><span className="tile"><Clock {...ic} /></span><span><span className="t">No repeats due today</span><span className="sub">Problems you miss come back here on their day.</span></span><span /></div>
+            <div className="card item"><span className="tile"><Clock {...ic} /></span><span><span className="t">No repeats due today</span><span className="sub">Problems you miss or guess come back here on their day.</span></span><span /></div>
           )}
 
           <div className="grp">
             <h2 className="label">{dueCount ? 'Then' : done ? 'If you want more' : 'Your route today'}</h2>
             {practise ? (
               <div className="route">
-                <div className="stop"><span className="node">{1 + offset}</span>
-                  {/* With no repeats due, this stop becomes the screen's one main action. */}
-                  <form action={startPractice.bind(null, practise.id)} className={promote ? 'card' : undefined}>
-                    <Submit className={promote ? 'item' : 'card item'}>
-                      <span className={'tile' + (ranked[0].answered >= MIN_ANSWERS && ranked[0].correct / ranked[0].answered < 0.5 ? ' w' : '')}><AreaIcon topicId={practise.id} /></span>
-                      <span><span className="t">{practise.name}</span><span className="sub">Practise {Math.min(10, data.stats.get(practise.id)!.total)}, {ranked[0].answered < MIN_ANSWERS ? 'a topic you have barely started' : 'your weakest topic'}</span></span>
-                      <ChevronRight {...ic} className="chev" />
-                    </Submit>
-                    {promote && <div style={{ padding: '0 12px 12px' }}><Submit className="btn pri full" pendingText="Starting…">Start practice<ArrowRight {...ic} className="mv" /></Submit></div>}
-                  </form>
-                </div>
+                {/* With no repeats due, the first stop becomes the screen's one main action. */}
+                {sweep > 0 && (
+                  <StartStop n={offset} action={startSweep} main={promote} tile={<span className="tile"><CheckCheck {...ic} /></span>}
+                    title="Final sweep" sub={`${sweep} cleared ${sweep === 1 ? 'problem' : 'problems'} not answered in the last 2 weeks`} button="Start final sweep" />
+                )}
+                <StartStop n={1 + offset} action={startPractice.bind(null, practise.id)} main={promote && !sweep}
+                  tile={<span className={'tile' + (ranked[0].answered >= MIN_ANSWERS && ranked[0].correct / ranked[0].answered < 0.5 ? ' w' : '')}><AreaIcon topicId={practise.id} /></span>}
+                  title={practise.name} sub={`Practise ${Math.min(10, data.stats.get(practise.id)!.total)}, ${ranked[0].answered < MIN_ANSWERS ? 'a topic you have barely started' : 'your weakest topic'}`} button="Start practice" />
                 {lesson && (
                   <div className="stop"><span className="node">{2 + offset}</span>
                     <Link className="card item" href={`/lesson/${lesson.id}`}>

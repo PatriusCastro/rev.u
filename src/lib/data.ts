@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { TopicStat } from './plan';
+import { finalSweep, inSweep, type TopicStat } from './plan';
+import { dayOf, daysBetween } from './schedule';
 
 export type Topic = { id: string; subject_id: string; area: string; name: string; minutes: number; sort: number };
 export type Subject = { id: string; name: string; weight: number; mock_items: number; mock_minutes: number };
@@ -19,6 +20,21 @@ export async function topicStats(supabase: SupabaseClient) {
     answered: p.answered, correct: p.correct, unseen: p.total - p.seen, total: p.total,
   }]));
   return { topics: (topics ?? []) as Topic[], subjects: (subjects ?? []) as Subject[], stats };
+}
+
+/** Problem ids for the final sweep, empty until the last weeks before the exam. */
+export async function sweepIds(supabase: SupabaseClient, examDate: string): Promise<string[]> {
+  const today = dayOf();
+  const daysLeft = daysBetween(today, examDate);
+  if (!inSweep(daysLeft)) return [];
+  // The inner join drops problems the reviewer can no longer see. Only each problem's latest answer is fetched.
+  const { data } = await supabase.from('repeats').select('question_id, cleared_at, questions!inner(answers(created_at))').not('cleared_at', 'is', null)
+    .order('created_at', { referencedTable: 'questions.answers', ascending: false }).limit(1, { referencedTable: 'questions.answers' });
+  const cleared = (data ?? []).map((r) => {
+    const last = (r.questions as unknown as { answers: { created_at: string }[] }).answers[0]?.created_at ?? r.cleared_at;
+    return { id: r.question_id as string, ago: daysBetween(dayOf(last), today) };
+  });
+  return finalSweep(cleared, daysLeft).map((c) => c.id);
 }
 
 /** The problem's title, or its file name made readable: "trigonometry/tower-two-points" becomes "Tower two points". */
