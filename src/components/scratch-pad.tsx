@@ -1,9 +1,13 @@
 'use client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Eraser, Maximize, Minimize, Pen, Trash, Undo2, X } from 'lucide-react';
 import { ic } from './ui';
 
 type Stroke = { erase: boolean; points: [number, number][] };
+
+// Tablets and laptops show the pad until it is closed, and then keep it closed for the next problems too.
+const watch = (f: () => void) => { window.addEventListener('storage', f); return () => window.removeEventListener('storage', f); };
+const isShut = () => { try { return localStorage.getItem('pad') === 'shut'; } catch { return false; } };
 
 /** Draw-to-solve pad. Sheet on a phone, side panel on wider screens, full screen on request.
  *  The working is not saved: the parent remounts it (key = problem id) for each new problem. */
@@ -12,7 +16,9 @@ export function ScratchPad({ problemHtml, figure }: { problemHtml: string; figur
   const strokes = useRef<Stroke[]>([]);
   const current = useRef<Stroke | null>(null);
   const [tool, setTool] = useState<'pen' | 'eraser'>('pen');
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); // the sheet on a phone, closed for each new problem
+  const shut = useSyncExternalStore(watch, isShut, () => false);
+  const show = (on: boolean) => { setOpen(on); localStorage.setItem('pad', on ? 'open' : 'shut'); window.dispatchEvent(new Event('storage')); };
   const [full, setFull] = useState(false);
   const [empty, setEmpty] = useState(true);
 
@@ -45,11 +51,13 @@ export function ScratchPad({ problemHtml, figure }: { problemHtml: string; figur
     };
     const ro = new ResizeObserver(size);
     ro.observe(cv);
+    const theme = new MutationObserver(draw); // the pen takes the text color, so redraw when the theme changes
+    theme.observe(document.documentElement, { attributeFilter: ['data-theme'] });
     // iPad Safari starts text selection and the magnifier from touches; pointer events still fire after this.
     // Native listener because React's touch listeners are passive and cannot preventDefault.
     const stop = (e: TouchEvent) => e.preventDefault();
     cv.addEventListener('touchstart', stop, { passive: false });
-    return () => { ro.disconnect(); cv.removeEventListener('touchstart', stop); };
+    return () => { ro.disconnect(); theme.disconnect(); cv.removeEventListener('touchstart', stop); };
   }, [draw]);
 
   useEffect(() => {
@@ -74,8 +82,8 @@ export function ScratchPad({ problemHtml, figure }: { problemHtml: string; figur
 
   return (
     <>
-      <button className="fab" onClick={() => setOpen(true)}><Pen {...ic} /><span>Scratch pad</span></button>
-      <div className={'pad' + (open ? ' open' : '') + (full ? ' full' : '')} role={full ? 'dialog' : undefined} aria-label="Scratch pad">
+      <button className={'fab' + (shut ? ' shut' : '')} onClick={() => show(true)}><Pen {...ic} /><span>Scratch pad</span></button>
+      <div className={'pad' + (open ? ' open' : '') + (shut ? ' shut' : '') + (full ? ' full' : '')} role={full ? 'dialog' : undefined} aria-label="Scratch pad">
         <div className="padbar">
           <span className="t">Scratch pad</span>
           <button className="tool" aria-pressed={tool === 'pen'} aria-label="Pen" onClick={() => setTool('pen')}><Pen {...ic} /></button>
@@ -83,7 +91,7 @@ export function ScratchPad({ problemHtml, figure }: { problemHtml: string; figur
           <button className="tool" aria-label="Undo last stroke" onClick={() => { strokes.current.pop(); draw(); }}><Undo2 {...ic} /></button>
           <button className="tool" aria-label="Clear the pad" onClick={() => { strokes.current = []; draw(); }}><Trash {...ic} /></button>
           <button className="tool" aria-pressed={full} aria-label={full ? 'Exit full screen' : 'Open full screen'} onClick={() => setFull(!full)}>{full ? <Minimize {...ic} /> : <Maximize {...ic} />}</button>
-          <button className="tool padclose" aria-label="Close scratch pad" onClick={() => setOpen(false)}><X {...ic} /></button>
+          <button className="tool padclose" aria-label="Close scratch pad" onClick={() => show(false)}><X {...ic} /></button>
         </div>
         <div className="padq">
           <div dangerouslySetInnerHTML={{ __html: problemHtml }} />

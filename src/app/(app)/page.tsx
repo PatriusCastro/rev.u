@@ -11,6 +11,7 @@ import { setTown, startPractice, startRepeats, startSweep } from '@/app/actions'
 import { Town } from '@/components/town';
 import { TownNote } from '@/components/town-note';
 import { SignOut } from '@/components/sign-out';
+import { ThemeToggle } from '@/components/theme';
 import { AreaIcon, Ring, ic } from '@/components/ui';
 
 const MINUTES_PER_PROBLEM = 2;
@@ -114,7 +115,7 @@ export default async function Today() {
         </div>
         <div className="acts">
           {run > 0 && <span className="pill"><Flame {...ic} />{run} {run === 1 ? 'day' : 'days'}</span>}
-          <span className="signout"><SignOut variant="icon" /></span>
+          <span className="signout"><ThemeToggle variant="icon" /><SignOut variant="icon" /></span>
         </div>
       </div>
       <div className="scroll"><div className="cols">

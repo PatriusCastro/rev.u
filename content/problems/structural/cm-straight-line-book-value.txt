@@ -3,7 +3,7 @@ title: Book value of an excavator
 answer: C
 hint: Take the salvage value off the cost before spreading it over the life.
 
-An excavator costs ₱4,500,000. It will be used for 8 years and then sold for ₱500,000. Using straight-line depreciation, $d = \dfrac{C - S}{n}$, what is its book value at the end of year 5?
+The excavator at the building site costs ₱4,500,000. It will be used for 8 years and then sold for ₱500,000. Using straight-line depreciation, $d = \dfrac{C - S}{n}$, what is its book value at the end of year 5?
 
 A. ₱1,687,500    B. ₱2,500,000    C. ₱2,000,000    D. ₱3,000,000
 

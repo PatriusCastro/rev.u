@@ -3,7 +3,7 @@ title: Determinacy of a plane truss
 answer: B
 hint: Count the unknowns (members plus reactions) and compare with two equations per joint.
 
-A plane roof truss has 9 joints and 16 members. It is supported by a pin at one end and a roller at the other. Its members are arranged so that no part can move as a mechanism. Classify the truss.
+The plane roof truss in Mika's school project has 9 joints and 16 members. It is supported by a pin at one end and a roller at the other. Its members are arranged so that no part can move as a mechanism. Classify the truss.
 
 A. Stable and statically determinate    B. Statically indeterminate to the first degree    C. Statically indeterminate to the second degree    D. Unstable
 

@@ -2,7 +2,7 @@ topic: trigonometry/angles-of-elevation
 answer: C
 hint: The angle of depression from the top equals the angle of elevation from the boat.
 
-From the top of a lighthouse 50 m above sea level, the angle of depression of a boat is 20°. How far is the boat from the foot of the lighthouse?
+From the top of a lighthouse 50 m above sea level, the angle of depression of a boat with tiles for the building site is 20°. How far is the boat from the foot of the lighthouse?
 
 A. 18.20 m    B. 53.21 m    C. 137.37 m    D. 146.19 m
 

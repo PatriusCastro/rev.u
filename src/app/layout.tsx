@@ -11,9 +11,15 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#e3f2ec' };
 
+// Runs before the first paint, so a dark page never flashes white. The saved choice wins, then the device's own setting.
+const THEME = `(function(d,m){function f(){var t;try{t=localStorage.getItem('theme')}catch(e){}
+d.dataset.theme=t||(m.matches?'dark':'light');document.querySelectorAll('meta[name=theme-color]').forEach(function(e){e.content=d.dataset.theme=='dark'?'#17342b':'#e3f2ec'})}
+f();m.addEventListener('change',f);addEventListener('storage',f);addEventListener('DOMContentLoaded',f)})(document.documentElement,matchMedia('(prefers-color-scheme: dark)'))`;
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={figtree.variable}>
+    <html lang="en" className={figtree.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME }} /></head>
       <body>{children}</body>
     </html>
   );

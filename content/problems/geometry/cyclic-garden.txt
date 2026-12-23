@@ -3,7 +3,7 @@ title: Garden plot on a circle
 answer: B
 hint: All four corners lie on one circle, so a Heron-like formula for four sides applies.
 
-A quadrilateral garden plot has sides 5 m, 6 m, 7 m and 8 m in order, and all four corners lie on a circular walkway. What is the area of the plot?
+A quadrilateral garden plot beside Lia's building has sides 5 m, 6 m, 7 m and 8 m in order, and all four corners lie on a circular walkway. What is the area of the plot?
 
 A. 42.00 m²    B. 40.99 m²    C. 20.49 m²    D. 81.98 m²
 

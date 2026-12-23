@@ -3,7 +3,7 @@ title: Pile group in clay, block check
 answer: C
 hint: Compute both the sum of single piles and the block, then keep the smaller.
 
-A 3 × 3 group of 350 mm square piles at 1.0 m center-to-center spacing is driven 14 m into a uniform clay with $c_u = 50$ kPa. For a single pile use $Q_u = 9c_uA_p + \alpha c_u pL$ with $\alpha = 0.75$. For block failure use $Q_{block} = 9c_uB_gL_g + 2(B_g + L_g)c_uL$, where the block plan size is measured to the outer faces of the piles. Find the ultimate capacity of the group.
+A 3 × 3 group of 350 mm square piles at 1.0 m center-to-center spacing is driven 14 m into a uniform clay near Paolo's home, with $c_u = 50$ kPa. For a single pile use $Q_u = 9c_uA_p + \alpha c_u pL$ with $\alpha = 0.75$. For block failure use $Q_{block} = 9c_uB_gL_g + 2(B_g + L_g)c_uL$, where the block plan size is measured to the outer faces of the piles. Find the ultimate capacity of the group.
 
 A. 9065.1 kN    B. 6580.0 kN    C. 7111.1 kN    D. 7420.1 kN
 

@@ -3,7 +3,7 @@ title: Optimum cycle for a three-phase signal
 answer: B
 hint: Find each phase's flow ratio and add them to get $Y$. The lost time is for the whole cycle.
 
-A three-phase signal in Davao City has critical lane flows of 540, 396 and 324 veh/h for its three phases. The saturation flow is 1800 veh/h for each, and the lost time is 4 s per phase. Find the optimum cycle length using Webster's formula $C_o = \dfrac{1.5L + 5}{1 - Y}$.
+The three-phase signal at Jun's crossing has critical lane flows of 540, 396 and 324 veh/h for its three phases. The saturation flow is 1800 veh/h for each, and the lost time is 4 s per phase. Find the optimum cycle length using Webster's formula $C_o = \dfrac{1.5L + 5}{1 - Y}$.
 
 A. 32.9 s    B. 76.7 s    C. 56.7 s    D. 36.7 s
 

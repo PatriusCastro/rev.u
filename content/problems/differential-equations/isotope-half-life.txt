@@ -3,7 +3,7 @@ title: Half-life of an isotope
 answer: D
 hint: After 30 days, 80% of the sample is left, not 20%.
 
-A radioactive tracer used in a groundwater study loses 20% of its mass in 30 days. Assuming the decay rate is proportional to the mass present, what is its half-life?
+A radioactive tracer used in a study of the groundwater under Jun's crossing loses 20% of its mass in 30 days. Assuming the decay rate is proportional to the mass present, what is its half-life?
 
 A. 75.00 days    B. 114.05 days    C. 150.00 days    D. 93.19 days
 

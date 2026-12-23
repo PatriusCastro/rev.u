@@ -3,7 +3,7 @@ title: Norman window with 6 m of trim
 answer: D
 hint: Let the semicircle's radius be $r$, so the rectangle is $2r$ wide. Use the perimeter to remove the rectangle's height.
 
-A window is a rectangle topped by a semicircle whose diameter is the rectangle's width. The outside perimeter of the window, including the curved part, is 6 m. What is the largest area of glass it can have?
+A window of Lia's building is a rectangle topped by a semicircle whose diameter is the rectangle's width. The outside perimeter of the window, including the curved part, is 6 m. What is the largest area of glass it can have?
 
 A. 2.14 m²    B. 1.68 m²    C. 2.25 m²    D. 2.52 m²
 

@@ -3,7 +3,7 @@ title: Tips of clock hands
 answer: A
 hint: At 4:00 the hands are 4 hours apart. Each hour on a clock face is 30°.
 
-The hour hand of a clock is 6 cm long and the minute hand is 9 cm long. How far apart are their tips at exactly 4:00?
+The hour hand of the clock at Kuya Ben's terminal is 6 cm long and the minute hand is 9 cm long. How far apart are their tips at exactly 4:00?
 
 A. 13.08 cm    B. 7.94 cm    C. 15.00 cm    D. 10.82 cm
 

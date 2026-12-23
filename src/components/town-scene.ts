@@ -8,7 +8,7 @@ export type Scene = NonNullable<ReturnType<typeof createTown>>;
 
 const IDS = Object.keys(AT) as StructureId[];
 const IDLE_MS = 48, DANCE_MS = 32; // at rest the town draws 20 times a second, and 30 while someone dances
-const HOME = { angle: .52, pitch: .62, zoom: 1, x: 0, z: -1 }, PLAN = { ...HOME, angle: 0, pitch: 1.5707 };
+const HOME = { angle: .52, pitch: .62, zoom: 1, x: 0, z: -1 }, PLAN = { ...HOME, angle: 0, pitch: 1.5707 }, TALL = { ...HOME, pitch: .85, zoom: 1.5 };
 const SHADOW = 2048;
 
 const LIGHT = 'const vec3 LB=normalize(vec3(-.52,.78,.5));vec3 toL(vec3 p){vec3 r=normalize(cross(vec3(0,1,0),LB)),u=cross(LB,r);return vec3(dot(r,p),dot(u,p),-dot(LB,p))/27.;}';
@@ -90,7 +90,7 @@ export function createTown(onLost: () => void) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const off = new AbortController(), on = { signal: off.signal };
   const fleet = cars(), dust: Dust[] = [], dancing: Partial<Record<StructureId, number>> = {}, pointers = new Map<number, [number, number]>();
-  let host: HTMLElement | null = null, o: Options, plan = false, visible = true, raf = 0, last = 0, drawn = 0, moved = 0, posed = -1, placed = '', quiet = 0;
+  let host: HTMLElement | null = null, o: Options, plan = false, full = false, visible = true, raf = 0, last = 0, drawn = 0, moved = 0, posed = -1, placed = '', quiet = 0;
   let damage: Damage, night = 0, scale = 1, basis = { r: [1, 0, 0], u: [0, 1, 0], b: [0, 0, 1], t: [0, 1.5, 0] }, center = [0, 0];
   const want = { ...HOME }, cam = { ...HOME };
   const target = () => (IDS.some((id) => o.damage[id] > 0) ? .58 : .9); // dusk while something is due, night once every lamp is on
@@ -169,6 +169,7 @@ export function createTown(onLost: () => void) {
 
   /** The residents of a structure dance for a few seconds. Not under reduced motion. */
   const cheer = (id: StructureId) => { if (!motion.matches) dancing[id] = 3; };
+  const home = () => (plan ? PLAN : full && host!.clientHeight > host!.clientWidth ? TALL : HOME);
   const zoomBy = (k: number) => { want.zoom = Math.min(3, Math.max(1, want.zoom * k)); pan(0, 0); wake(); };
   /** Moves the view by screen pixels. Only a zoomed-in town can move, so it never gets lost. */
   function pan(dx: number, dy: number) {
@@ -195,7 +196,7 @@ export function createTown(onLost: () => void) {
     } else {
       pointers.set(e.pointerId, [e.clientX, e.clientY]);
       if (plan) pan(dx, dy);
-      else { want.angle -= dx * .007; if (e.pointerType === 'mouse') pan(0, dy); } // a finger's vertical swipe belongs to the page
+      else { want.angle -= dx * .007; if (full || e.pointerType === 'mouse') pan(0, dy); } // in the card, a finger's vertical swipe belongs to the page
     }
     wake();
   }, on);
@@ -208,8 +209,8 @@ export function createTown(onLost: () => void) {
   };
   canvas.addEventListener('pointerup', release, on);
   canvas.addEventListener('pointercancel', release, on);
-  // A trackpad pinch arrives as a wheel event with ctrlKey. A plain wheel still scrolls the page.
-  canvas.addEventListener('wheel', (e) => { if (!e.ctrlKey) return; e.preventDefault(); zoomBy(Math.exp(-e.deltaY * .01)); }, { ...on, passive: false });
+  // A trackpad pinch arrives as a wheel event with ctrlKey. A plain wheel scrolls the page, or zooms when there is no page to scroll.
+  const wheel = (e: WheelEvent) => { if (!e.ctrlKey && !full) return; e.preventDefault(); zoomBy(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .002))); };
 
   function destroy() {
     if (off.signal.aborted) return;
@@ -229,11 +230,14 @@ export function createTown(onLost: () => void) {
         if (!motion.matches && damage[id] - o.damage[id] > .05) dust.push(...burst(id));
         if (damage[id] > 0 && !o.damage[id]) cheer(id);
       }
+      host.addEventListener('wheel', wheel, { ...on, passive: false }); // on the box, so it also works over a pin
       host.prepend(canvas); resize(); seen.observe(host); sized.observe(host); wake();
     },
     celebrate(id: StructureId) { if (!motion.matches) { dust.push(...burst(id)); cheer(id); wake(); } },
     update(next: Pick<Options, 'damage' | 'seen'>) { posed = -1; for (const id of IDS) if (o.damage[id] > 0 && !next.damage[id]) cheer(id); o = { ...o, ...next }; wake(); },
-    setPlan(on: boolean) { plan = on; Object.assign(want, on ? PLAN : HOME); wake(); },
+    setPlan(on: boolean) { plan = on; Object.assign(want, home()); wake(); },
+    /** Call once the box has its new size: an upright phone starts closer, or the town would be a small strip in the sea. */
+    setFull(on: boolean) { full = on; Object.assign(want, home()); wake(); },
     turn(by: number) { if (!plan) want.angle += by; wake(); },
     zoomBy,
     destroy,

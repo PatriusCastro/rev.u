@@ -3,7 +3,7 @@ title: Capacity of an expressway lane
 answer: C
 hint: Read the free-flow speed and the jam density from the equation. At capacity both speed and density are half their limits.
 
-Speed studies on one lane of an expressway in Laguna fit the Greenshields relation $v = 90 - 0.6k$, with $v$ in km/h and $k$ in veh/km. What is the capacity of the lane?
+Speed studies on one lane of the expressway near Jun's crossing fit the Greenshields relation $v = 90 - 0.6k$, with $v$ in km/h and $k$ in veh/km. What is the capacity of the lane?
 
 A. 6750 veh/h    B. 13500 veh/h    C. 3375 veh/h    D. 1688 veh/h
 

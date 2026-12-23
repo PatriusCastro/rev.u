@@ -3,7 +3,7 @@ title: Flow split between parallel pipes
 answer: A
 hint: Both branches lose the same head. Write each loss as $kQ^2$ and compare the two $k$ values.
 
-A total flow of 200 L/s divides between two pipes laid in parallel between the same two junctions. Pipe A is 500 m long, 300 mm in diameter, with $f = 0.02$. Pipe B is 800 m long, 250 mm in diameter, with $f = 0.022$. Neglecting minor losses, how much flow goes through pipe A? Use $g = 9.81$ m/s².
+On the way to Aling Rosa's field, a total flow of 200 L/s divides between two pipes laid in parallel between the same two junctions. Pipe A is 500 m long, 300 mm in diameter, with $f = 0.02$. Pipe B is 800 m long, 250 mm in diameter, with $f = 0.022$. Neglecting minor losses, how much flow goes through pipe A? Use $g = 9.81$ m/s².
 
 A. 135.3 L/s    B. 64.7 L/s    C. 162.8 L/s    D. 100.0 L/s
 

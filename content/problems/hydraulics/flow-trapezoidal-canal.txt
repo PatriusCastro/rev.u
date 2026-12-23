@@ -3,7 +3,7 @@ title: Discharge of an irrigation canal
 answer: D
 hint: The sloping sides add area and wetted length. Measure the wetted length along the slope.
 
-A concrete-lined irrigation canal in Nueva Ecija has a trapezoidal section with a 3 m bottom width and side slopes of 2 horizontal to 1 vertical. Water flows uniformly at a depth of 1.2 m. The bed slope is 0.0009 and Manning's $n$ is 0.015. Find the discharge.
+The concrete-lined irrigation canal to Aling Rosa's field has a trapezoidal section with a 3 m bottom width and side slopes of 2 horizontal to 1 vertical. Water flows uniformly at a depth of 1.2 m. The bed slope is 0.0009 and Manning's $n$ is 0.015. Find the discharge.
 
 A. 11.45 m³/s    B. 7.19 m³/s    C. 5.49 m³/s    D. 10.93 m³/s
 

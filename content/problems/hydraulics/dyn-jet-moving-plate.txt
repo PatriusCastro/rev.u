@@ -3,7 +3,7 @@ title: Jet on a single moving plate
 answer: D
 hint: A single plate moving away catches water only at the relative speed.
 
-A horizontal water jet 50 mm in diameter leaves a nozzle at 30 m/s. It hits a single flat plate held at right angles to the jet. The plate moves away from the nozzle, along the jet, at a steady 12 m/s. Find the force of the jet on the plate. Neglect friction.
+In a test at the dam's powerhouse, a horizontal water jet 50 mm in diameter leaves a nozzle at 30 m/s. It hits a single flat plate held at right angles to the jet. The plate moves away from the nozzle, along the jet, at a steady 12 m/s. Find the force of the jet on the plate. Neglect friction.
 
 A. 1767 N    B. 1060 N    C. 424 N    D. 636 N
 

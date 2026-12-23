@@ -3,7 +3,7 @@ title: Safe uniform load on an apitong beam
 answer: D
 hint: Find the load allowed by bending, by shear and by deflection separately. The beam can only carry the smallest.
 
-An apitong beam has a nominal size of 100 mm × 300 mm and a dressed size of 90 mm × 290 mm, with the 290 mm side vertical. It spans 5.0 m, simply supported. Allowable bending stress $F_b = 16.5$ MPa, allowable shear stress $F_v = 1.6$ MPa, $E = 9500$ MPa, and deflection is limited to $L/360$. Ignoring self-weight, find the safe uniform load.
+An apitong beam at Ate Grace's inn has a nominal size of 100 mm × 300 mm and a dressed size of 90 mm × 290 mm, with the 290 mm side vertical. It spans 5.0 m, simply supported. Allowable bending stress $F_b = 16.5$ MPa, allowable shear stress $F_v = 1.6$ MPa, $E = 9500$ MPa, and deflection is limited to $L/360$. Ignoring self-weight, find the safe uniform load.
 
 A. 6.66 kN/m    B. 11.14 kN/m    C. 4.45 kN/m    D. 2.97 kN/m
 

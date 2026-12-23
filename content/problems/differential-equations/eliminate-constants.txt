@@ -3,7 +3,7 @@ title: Eliminating two constants
 answer: C
 hint: Each exponential $e^{rx}$ comes from a root $r$ of the characteristic equation.
 
-Which differential equation has $y = Ae^{2x} + Be^{-5x}$ as its general solution, where $A$ and $B$ are arbitrary constants?
+The manual for the signal at Jun's crossing gives a solution, but the page with its equation is missing. Which differential equation has $y = Ae^{2x} + Be^{-5x}$ as its general solution, where $A$ and $B$ are arbitrary constants?
 
 A. $y'' - 3y' - 10y = 0$    B. $y'' + 3y' + 10y = 0$    C. $y'' + 3y' - 10y = 0$    D. $y'' - 7y' + 10y = 0$
 

@@ -3,7 +3,7 @@ title: Filling a conical vessel
 answer: A
 hint: The water forms a cone similar to the vessel. How does volume scale with depth?
 
-A conical vessel stands with its tip pointing down. When the water is 30 cm deep it holds 1.6 L. How much more water must be added to raise the depth to 45 cm?
+A conical vessel at the building site stands with its tip pointing down. When the water is 30 cm deep it holds 1.6 L. How much more water must be added to raise the depth to 45 cm?
 
 A. 3.8 L    B. 5.4 L    C. 2.0 L    D. 0.8 L
 

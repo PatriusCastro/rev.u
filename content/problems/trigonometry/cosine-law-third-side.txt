@@ -2,7 +2,7 @@ topic: trigonometry/sine-cosine-law
 answer: B
 hint: Two sides and the angle between them: that is the cosine law.
 
-Two sides of a triangle are 8 m and 5 m, and the angle between them is 60°. Find the third side.
+Kuya Ben's shortcut is the third side of a triangle of paths. The other two sides are 8 m and 5 m, and the angle between them is 60°. Find the third side.
 
 A. 6.00 m    B. 7.00 m    C. 9.43 m    D. 11.36 m
 

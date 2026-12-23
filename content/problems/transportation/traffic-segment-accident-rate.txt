@@ -3,7 +3,7 @@ title: Accident rate on a highway segment
 answer: D
 hint: A segment rate is per vehicle-kilometer, so the length belongs in the denominator once.
 
-A 12.5 km stretch of a national highway in Pampanga carries an AADT of 15,000 vehicles. In one year it had 46 accidents. Find the accident rate per 100 million vehicle-km, using $R = \dfrac{A \times 10^8}{365\,T\,V L}$.
+The 12.5 km stretch of national highway that Jun watches carries an AADT of 15,000 vehicles. In one year it had 46 accidents. Find the accident rate per 100 million vehicle-km, using $R = \dfrac{A \times 10^8}{365\,T\,V L}$.
 
 A. 134.4    B. 840.2    C. 5.38    D. 67.2
 

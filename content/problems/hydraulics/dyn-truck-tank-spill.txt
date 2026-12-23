@@ -3,7 +3,7 @@ title: Water spilled from an accelerating truck tank
 answer: B
 hint: Find the rear depth first. Water above the rear wall's top goes over, and the surface stays a flat sloping plane.
 
-An open rectangular tank on a water delivery truck in Bulacan is 4 m long, 2 m wide and 1.8 m deep. It holds water 1.4 m deep. The truck speeds up along the tank's length at a constant 3 m/s². Treat the water surface as a flat plane once it settles. How much water spills? Use $g = 9.81$ m/s².
+A water delivery truck leaves Mang Ernesto's shop with an open rectangular tank 4 m long, 2 m wide and 1.8 m deep. The tank holds water 1.4 m deep. The truck speeds up along the tank's length at a constant 3 m/s². Treat the water surface as a flat plane once it settles. How much water spills? Use $g = 9.81$ m/s².
 
 A. 0.847 m³    B. 1.693 m³    C. 4.893 m³    D. 6.586 m³
 

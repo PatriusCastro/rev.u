@@ -3,7 +3,7 @@ title: Integrating factor
 answer: A
 hint: The integrating factor is $e^{\int 2\,dx}$. Integrate the right side by parts.
 
-Solve $\dfrac{dy}{dx} + 2y = 4x$ with $y(0) = 1$. What is $y(1)$?
+The signal timer at Jun's crossing follows an equation. Solve $\dfrac{dy}{dx} + 2y = 4x$ with $y(0) = 1$. What is $y(1)$?
 
 A. 1.271    B. 1.135    C. 2.729    D. 1.000
 

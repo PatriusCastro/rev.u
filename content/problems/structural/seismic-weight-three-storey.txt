@@ -3,7 +3,7 @@ title: Seismic weight of a three-story building
 answer: D
 hint: Add every level above the base, and count the partitions only on the levels that have them.
 
-A 3-story dormitory in Davao has a plan of 18 m by 12 m at every level. The 2nd and 3rd floors each carry a dead load of 6.2 kPa plus partitions of 1.0 kPa. The roof carries a dead load of 4.8 kPa and no partitions. The ground floor is a slab on grade and is not counted. Find the seismic weight $W$, taken as the dead load plus partitions.
+The 3-story dormitory of Teacher Joy's school has a plan of 18 m by 12 m at every level. The 2nd and 3rd floors each carry a dead load of 6.2 kPa plus partitions of 1.0 kPa. The roof carries a dead load of 4.8 kPa and no partitions. The ground floor is a slab on grade and is not counted. Find the seismic weight $W$, taken as the dead load plus partitions.
 
 A. 3715.2 kN    B. 4665.6 kN    C. 3110.4 kN    D. 4147.2 kN
 

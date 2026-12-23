@@ -2,7 +2,7 @@ topic: trigonometry/sine-cosine-law
 answer: A
 hint: Find the angle between the two bearings first. Measure both from north.
 
-Two ships leave a port at the same time. One sails at 20 km/h on a bearing of N 30° E, and the other at 25 km/h on a bearing of S 45° E. How far apart are they after 2 hours?
+Two ships leave the port on Kuya Ben's route at the same time. One sails at 20 km/h on a bearing of N 30° E, and the other at 25 km/h on a bearing of S 45° E. How far apart are they after 2 hours?
 
 A. 71.66 km    B. 64.03 km    C. 55.36 km    D. 90.00 km
 

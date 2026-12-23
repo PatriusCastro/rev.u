@@ -3,7 +3,7 @@ title: Laying out with a short tape
 answer: B
 hint: When laying out, the true distance is fixed and you need the tape reading. A short tape reads too much.
 
-A 30 m tape is actually 29.992 m long. A contractor must stake a building line exactly 240.00 m long using this tape. Compared with 240.00 m, what should the tape reading be?
+A 30 m tape is actually 29.992 m long. A contractor must stake a building line beside Kuya Ben's road exactly 240.00 m long using this tape. Compared with 240.00 m, what should the tape reading be?
 
 A. 64 mm less    B. 64 mm more    C. 8 mm more    D. 6.4 mm more
 

@@ -1,12 +1,13 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, CircleHelp, X } from 'lucide-react';
+import type { Story } from '@/lib/stories';
 import type { Light, Result, StructureId, outcomes } from '@/lib/town';
 import type { Scene } from './town-scene';
 import { Zoom } from './town';
 import { ic } from './ui';
 
-export type TownOutcome = NonNullable<ReturnType<typeof outcomes>> & { seen: number };
+export type TownOutcome = NonNullable<ReturnType<typeof outcomes>> & { seen: number; story: Story };
 
 const ICON = { right: Check, guess: CircleHelp, miss: X };
 const HOLD_MS = 450; // the light changes once the reviewer has had time to look

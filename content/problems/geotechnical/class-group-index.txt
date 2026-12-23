@@ -3,7 +3,7 @@ title: AASHTO group index of a subgrade
 answer: A
 hint: Both terms count. Watch which percent-passing offset goes with which bracket.
 
-A subgrade soil along a farm-to-market road in Isabela has 62% passing the 0.075 mm sieve, a liquid limit of 45% and a plasticity index of 18. Using $GI = (F - 35)[0.2 + 0.005(LL - 40)] + 0.01(F - 15)(PI - 10)$, find the group index rounded to the nearest whole number.
+A subgrade soil along the farm-to-market road to Paolo's clinic has 62% passing the 0.075 mm sieve, a liquid limit of 45% and a plasticity index of 18. Using $GI = (F - 35)[0.2 + 0.005(LL - 40)] + 0.01(F - 15)(PI - 10)$, find the group index rounded to the nearest whole number.
 
 A. 10    B. 6    C. 4    D. 8
 

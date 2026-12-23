@@ -3,7 +3,7 @@ title: Marshal along a parade column
 answer: C
 hint: Going to the front, the marshal gains on the column; coming back, the two close in on each other.
 
-A town fiesta parade 1 km long moves along the road at a steady 4 km/h. A marshal on a motorcycle rides from the rear to the front and straight back to the rear at 12 km/h. How many minutes does the round trip take?
+The town fiesta parade, 1 km long, moves along the road past the building site at a steady 4 km/h. A marshal on a motorcycle rides from the rear to the front and straight back to the rear at 12 km/h. How many minutes does the round trip take?
 
 A. 10.00 min    B. 7.50 min    C. 11.25 min    D. 15.00 min
 

@@ -2,7 +2,7 @@ topic: trigonometry/angles-of-elevation
 answer: A
 hint: The shadow is the side next to the sun's angle, and the pole is the side across from it.
 
-A vertical flagpole casts a shadow 12 m long on level ground when the angle of elevation of the sun is 52°. How tall is the flagpole?
+The vertical flagpole at the building site casts a shadow 12 m long on level ground when the angle of elevation of the sun is 52°. How tall is the flagpole?
 
 A. 15.36 m    B. 9.46 m    C. 7.39 m    D. 19.49 m
 

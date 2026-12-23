@@ -2,6 +2,7 @@
 // Usage: node tests/e2e/town.mjs. Parts run side by side, each with its own user. Same settings as uat.mjs.
 import { chromium } from 'playwright-core';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { story } from '../../src/lib/stories.ts';
 const BASE = process.env.BASE ?? 'http://localhost:3000';
 const env = Object.fromEntries(readFileSync('.env.local', 'utf8').replace(/\r/g, '').trim().split('\n').map((l) => l.split(/=(.*)/s).slice(0, 2)));
 const API = env.NEXT_PUBLIC_SUPABASE_URL, SR = env.SUPABASE_SERVICE_ROLE_KEY;
@@ -150,7 +151,8 @@ const PARTS = {
     await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**');
     check('the resident is on the problem', (await said()).startsWith('Ate Grace'));
     check('the problem names its place and why it is there', await page.innerText('.place b') === 'Seaside inn' && await page.innerText('.place .sub') === 'Its timber posts and joists'); await page.screenshot({ path: shots + 'res-problem.png' });
-    await answer(page, true); const after = await said('.reply'); check('and thanks the engineer after the answer', after.includes('Engineer') && after.endsWith('Ate Grace, innkeeper'), after);
+    const [set] = await rest(`attempts?select=question_ids&id=eq.${page.url().split('/')[4].split('?')[0]}`), told = story(set.question_ids[0]); check('and tells the story of this problem', (await said()).endsWith(told.ask), told.ask);
+    await answer(page, true); const after = await said('.reply'); check('and thanks the engineer about the same thing', after.includes(told.right) && after.endsWith('Ate Grace, innkeeper'), after);
     await page.waitForTimeout(1300); await page.screenshot({ path: shots + 'res-answer.png' });
     await page.click('.next'); await page.waitForSelector('.townans', { state: 'detached' }); await answer(page, true); const again = await said('.reply');
     check('two answers in a row get different lines', again !== after, again);
@@ -182,19 +184,22 @@ const PARTS = {
     check('back online: the same tap is saved', await page.locator('.alert').count() === 0);
     const y = (s) => page.locator(s).first().evaluate((e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom]; }), dock = await y('.next');
     const [say, step] = [await y('.reply'), await y('.steps li')];
-    check('a miss shows the reply and the first step without scrolling', say[0] >= 60 && step[1] <= dock[0], `reply ${say.map(Math.round)}, step ${step.map(Math.round)}, button ${Math.round(dock[0])}`);
+    check('a miss shows the reply and the first step without scrolling', say[0] >= 0 && step[0] >= say[1] && step[1] <= dock[0], `reply ${say.map(Math.round)}, step ${step.map(Math.round)}, button ${Math.round(dock[0])}`);
+    const under = await page.evaluate((b) => [...document.querySelectorAll('.q, .opts button, .after .fb')].filter((e) => { const r = e.getBoundingClientRect(); return r.top < b - 1 && r.bottom > b + 1; }).map((e) => e.className), say[1]); check('nothing is half hidden under the reply', !under.length, under.join());
+    const [{ steps }] = await rest(`questions?select=steps&id=eq.${ids[0]}`), open = await page.locator('.steps li').count(); check('a miss opens the whole solution at once', open > 1 && open === steps.length && await page.locator('text=Show next step').count() === 0, open);
+    check('after an answer the guess box is gone', await page.locator('.solve .check').count() === 0);
     check('after a miss the solution comes before the map', await page.evaluate(() => !!(document.querySelector('.steps').compareDocumentPosition(document.querySelector('.townans')) & 4)));
     const covers = () => page.evaluate(() => { const f = document.querySelector('.fab').getBoundingClientRect(), bar = document.querySelector('.dock').getBoundingClientRect().top; return [...document.querySelectorAll('.scroll button')].filter((e) => { const r = e.getBoundingClientRect(); return (e.closest('.dock') || (r.top + r.bottom) / 2 < bar) && r.right > f.left && r.left < f.right && r.bottom > f.top && r.top < f.bottom; }).map((e) => e.innerText || e.getAttribute('aria-label')); });
     const mid = await covers(); await page.evaluate(() => { document.querySelector('.scroll').scrollTop = 1e5; }); await page.waitForTimeout(300); const end = await covers();
     check('the scratch pad button covers no button', !mid.length && !end.length, [...mid, ...end].join()); check('and still has its name', await page.getByRole('button', { name: 'Scratch pad', exact: true }).count() === 1);
     await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' }); const axe = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'] })).violations.map((v) => v.id)); check('axe finds nothing on the answered problem', axe.length === 0, axe.join());
-    await ctx.setOffline(true); await page.click('.next'); await page.waitForSelector('.dock .alert'); check('offline: Next problem stays and says why', await page.isVisible('.reply')); await ctx.setOffline(false);
+    await ctx.setOffline(true); await page.click('.next'); await page.waitForSelector('.dock .alert'); check('offline: Next problem stays and says why', await page.isVisible('.after .fb')); await ctx.setOffline(false);
     // The answer reached the server but its reply was lost: trying again moves on instead of getting stuck.
-    await page.click('.next'); await page.waitForSelector('.reply', { state: 'detached' }); const second = await page.textContent('h1'), again = `.opts button:has(i:text-is("${await wrongKey()}"))`;
+    await page.click('.next'); await page.waitForSelector('.after', { state: 'detached' }); const second = await page.textContent('h1'), again = `.opts button:has(i:text-is("${await wrongKey()}"))`;
     await page.route('**/attempt/**', async (r) => { if (r.request().method() !== 'POST') return r.continue(); await r.fetch(); await r.abort(); }); await page.click(again); await page.waitForSelector('.alert'); await page.unroute('**/attempt/**');
     await page.click(again); await page.waitForFunction((t) => document.querySelector('h1').textContent !== t, second); check('a lost reply does not block the set', true);
     const third = `.opts button:has(i:text-is("${questions.find((q) => q.id === ids[2]).answer}"))`; await page.waitForSelector('.opts button:not(:disabled)'); check('Show me how says it comes back', await page.isVisible('text=“Show me how” brings it back tomorrow.'));
-    await page.focus(third); await page.keyboard.press('Enter'); await page.waitForSelector('.reply'); check('keyboard: focus goes to the reply, not back to the page', await page.evaluate(() => document.activeElement.matches('.after')));
+    await page.focus(third); await page.keyboard.press('Enter'); await page.waitForSelector('.reply'); check('a right answer still opens one step at a time', await page.locator('.steps li').count() === 1 && await page.isVisible('text=Show next step')); check('keyboard: focus goes to the reply, not back to the page', await page.evaluate(() => document.activeElement.matches('.after')));
     await page.click('.next'); await page.waitForSelector('.rows'); await page.waitForTimeout(400); const rows = await page.locator('.rows .stage').allInnerTexts();
     check('the summary lists the missed ones first', rows.length === 3 && rows.slice(0, 2).every((r) => r.includes('tomorrow')) && rows[2].includes('3 days'), rows.join(' | ')); check('and Back to Today is in view', (await y('.dock .btn'))[1] <= 640); await page.screenshot({ path: shots + 'moment-summary.png' });
     const slow = await ctx.newCDPSession(page); await page.home(); await slow.send('Network.enable'); await slow.send('Network.emulateNetworkConditions', { offline: false, latency: 1200, downloadThroughput: 1e5, uploadThroughput: 5e4 });
@@ -216,6 +221,63 @@ const PARTS = {
     await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**'); const places = [], first = await page.innerText('.says .sub');
     for (let i = 0; i < 5; i++) { places.push(await page.innerText('.place b')); if (i === 4) break; await answer(page, true); await page.click('.next'); await page.waitForSelector('.townans', { state: 'detached' }); }
     check('one structure at a time, most due first', places.join() === 'Gravity dam,Gravity dam,Gravity dam,Steel bridge,Seaside inn', places.join()); check('the set starts with the resident from Today', host === first, host);
+  },
+  async 'the reply is on top, and the pad closes'() {
+    const page = await reviewer('top', { 'structural/analysis': 6 }); await page.home(); await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**');
+    const onTop = () => page.evaluate(() => { const r = document.querySelector('.reply').getBoundingClientRect(); return r.top >= 0 && r.left >= 0 && r.right <= innerWidth && r.bottom < innerHeight / 2 && [[.05, .5], [.5, .1], [.5, .5], [.95, .9]].every(([x, y]) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y).closest('.reply')); });
+    const ready = () => page.waitForSelector('.opts button:not(:disabled)'), next = async () => { await page.click('.next'); await page.waitForSelector('.after', { state: 'detached' }); await ready(); };
+    const closes = [['the close button', () => page.click('.reply .ib')], ['Escape', () => page.keyboard.press('Escape')], ['a scroll', async () => { await page.mouse.move(150, 600); await page.mouse.wheel(0, 60); }]];
+    for (const [i, [w, h]] of [[360, 740], [820, 1180], [1440, 900]].entries()) {
+      await page.setViewportSize({ width: w, height: h }); await ready(); await answer(page, i !== 1); await page.waitForTimeout(1300);
+      check(`${w}px: the reply is over everything`, await onTop()); check('and the resident shows once', !await page.locator('.says').isVisible()); await page.screenshot({ path: shots + `top-${w}.png` });
+      const [name, close] = closes[i]; await close(); await page.waitForTimeout(200); check('and the resident asks beside the problem again', await page.locator('.says').isVisible()); check(`${name} closes it, and the result stays in the page`, await page.locator('.reply').count() === 0 && await page.isVisible('.after .fb'));
+      if (i === 0) check('the focus is kept', await page.evaluate(() => document.activeElement.matches('.after'))); await next();
+    }
+    for (const [w, h] of [[1440, 900], [820, 1180]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(300); check(`${w}px: the pad starts open`, await page.isVisible('.padc') && !await page.isVisible('.fab'));
+      const c = await page.locator('.padc canvas').boundingBox(); await page.mouse.move(c.x + 40, c.y + 60); await page.mouse.down(); await page.mouse.move(c.x + 200, c.y + 60, { steps: 4 }); await page.mouse.up();
+      await page.click('.padclose'); await page.waitForTimeout(200); const m = await page.evaluate(() => { const q = document.querySelector('.q').getBoundingClientRect(), s = document.querySelector('.solve').getBoundingClientRect(); return Math.abs((q.left + q.right) / 2 - (s.left + s.right) / 2); });
+      check(`${w}px: closed, the problem is centered`, !await page.isVisible('.padc') && await page.isVisible('.fab') && m < 8, Math.round(m)); await page.screenshot({ path: shots + `shut-${w}.png` });
+      await page.click('.fab'); await page.waitForTimeout(300); const ink = await page.locator('.padc canvas').evaluate((cv) => cv.getContext('2d').getImageData(Math.round(120 * devicePixelRatio), Math.round(60 * devicePixelRatio), 1, 1).data[3]); check(`${w}px: opened again, the working is still there`, ink > 100, ink);
+      await page.click('.padclose'); await answer(page, true); await page.waitForTimeout(1300); const over = await page.evaluate(() => { const f = document.querySelector('.fab').getBoundingClientRect(), n = document.querySelector('.next').getBoundingClientRect(); return f.left < n.right && f.right > n.left && f.top < n.bottom && f.bottom > n.top; }); check(`${w}px: the pad button is beside Next problem, not on it`, !over); await page.screenshot({ path: shots + `shut-${w}-answered.png` });
+      await next(); check(`${w}px: the pad stays closed on the next problem`, !await page.isVisible('.padc')); if (w === 1440) { await page.reload(); await ready(); await page.waitForTimeout(400); check('and after a reload', !await page.isVisible('.padc')); await page.click('.fab'); }
+    }
+    check('no page errors', page.errors.length === 0, page.errors.join('; '));
+  },
+  async 'dark mode'() {
+    const page = await reviewer('dark', DUE, { colorScheme: 'dark' }, () => { new MutationObserver((_, o) => { if (document.body) { window.themeAtBody = document.documentElement.dataset.theme; o.disconnect(); } }).observe(document, { childList: true, subtree: true }); });
+    const theme = () => page.evaluate(() => document.documentElement.dataset.theme), bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor), saved = () => page.evaluate(() => localStorage.getItem('theme'));
+    const axe = async (name) => { await page.waitForTimeout(600); await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' }); const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['color-contrast'] })).violations.flatMap((x) => x.nodes.map((n) => n.target + ' ' + n.any[0]?.data?.contrastRatio))); check('dark, readable text: ' + name, v.length === 0, v.slice(0, 4).join('; ')); await page.screenshot({ path: shots + `dark-${name}.png` }); };
+    await page.home(); check('follows a dark device, before the page is drawn', await page.evaluate(() => window.themeAtBody) === 'dark' && await bg() === 'rgb(15, 22, 20)' && await saved() === null, await bg());
+    check('the browser bar matches', await page.getAttribute('meta[name=theme-color]', 'content') === '#17342b'); await axe('today');
+    for (const u of ['subjects', 'notebook', 'library', 'write', 'write/problem', 'lesson/structural/analysis', 'setup']) { await page.goto(BASE + '/' + u); await axe(u.replaceAll('/', '-')); }
+    await page.home(); await page.click('text=Start repeats'); await page.waitForURL('**/attempt/**'); await page.waitForSelector('.opts button:not(:disabled)'); await axe('problem');
+    await page.click('.fab'); await page.waitForTimeout(450); const pad = await page.locator('.padc canvas').boundingBox(); await page.mouse.move(pad.x + 60, pad.y + 60); await page.mouse.down(); await page.mouse.move(pad.x + 200, pad.y + 60, { steps: 5 }); await page.mouse.up();
+    const pen = () => page.locator('.padc canvas').evaluate((cv) => { const d = devicePixelRatio; return cv.getContext('2d').getImageData(Math.round(130 * d), Math.round(60 * d), 1, 1).data[0]; });
+    const night = await pen(); await axe('pad'); await page.emulateMedia({ colorScheme: 'light' }); await page.waitForTimeout(200); const day = await pen(); check('the working stays visible when the theme changes', night > 200 && day < 60 && await theme() === 'light', `${night} then ${day}`);
+    await page.emulateMedia({ colorScheme: 'dark' }); await page.click('.padclose'); await page.waitForTimeout(400); await answer(page, false); await axe('miss'); await page.click('.next'); await page.waitForSelector('.townans', { state: 'detached' }); await answer(page, true); await axe('right');
+    await page.home(); await page.click('button:has-text("Light mode")'); check('the button turns it light', await theme() === 'light' && await saved() === 'light');
+    await page.reload(); await page.waitForSelector('.town canvas'); check('and the choice stays after a reload', await page.evaluate(() => window.themeAtBody) === 'light' && await page.isVisible('button:has-text("Dark mode")'));
+    await page.click('button:has-text("Dark mode")'); check('back to the device setting forgets the choice', await theme() === 'dark' && await saved() === null);
+    await page.setViewportSize({ width: 1280, height: 800 }); await page.waitForTimeout(300); check('on a laptop it is in the sidebar, once', await page.locator('button:has-text("Light mode"):visible').count() === 1); await axe('laptop');
+    await page.context().clearCookies(); await page.goto(BASE + '/login'); await axe('login-laptop'); await page.setViewportSize({ width: 390, height: 844 }); await axe('login');
+    check('no page errors', page.errors.length === 0, page.errors.join('; '));
+  },
+  async 'full screen'() {
+    const page = await reviewer('full', DUE, { hasTouch: true }); await page.home();
+    const box = () => page.locator('.townpic').boundingBox(), covers = async () => { const b = await box(), v = page.viewportSize(); return b.x === 0 && b.y === 0 && b.width === v.width && b.height === v.height; }, sharp = () => page.locator('.townpic canvas').evaluate((c) => c.width === c.clientWidth * Math.min(devicePixelRatio, 2) && c.height === c.clientHeight * Math.min(devicePixelRatio, 2));
+    const card = await box(), wide = async () => { const all = await page.locator('.towntags button').evaluateAll((b) => b.map((x) => x.getBoundingClientRect().y)); return Math.max(...all) - Math.min(...all); }, small = await wide();
+    for (const w of [320, 390]) { await page.setViewportSize({ width: w, height: 740 }); await page.waitForTimeout(200); const fits = await page.locator('.townctl').evaluate((e) => e.scrollWidth <= e.clientWidth && [...e.querySelectorAll('button')].every((b) => b.offsetHeight === 44)); check(`${w}px: the row of controls fits`, fits); }
+    await page.click('[aria-label="Full screen"]'); await page.waitForTimeout(1500); check('the town covers the whole screen, drawn sharp', await covers() && await sharp()); check('and is bigger, not just more sea', await wide() > small * 1.5, `${Math.round(small)} to ${Math.round(await wide())}`);
+    check('nothing sits on top of it', await page.evaluate(() => [[.5, .5], [.5, .97], [.05, .97]].every(([x, y]) => document.elementFromPoint(innerWidth * x, innerHeight * y).closest('.townpic')))); await page.screenshot({ path: shots + 'full-390.png' });
+    const pins = await page.locator('.towntags button').evaluateAll((b) => b.every((x) => { const r = x.getBoundingClientRect(); return r.x >= 0 && r.y >= 40 && r.right <= innerWidth && r.bottom <= innerHeight; })); check('every structure can be reached', pins);
+    let inside = true; for (let i = 0; i < 16; i++) { await page.keyboard.press('Tab'); inside &&= await page.evaluate(() => !!document.activeElement.closest('.townpic')); } for (let i = 0; i < 16; i++) { await page.keyboard.press('Shift+Tab'); inside &&= await page.evaluate(() => !!document.activeElement.closest('.townpic')); } check('Tab stays inside', inside);
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' }); const axe = await page.evaluate(async () => (await window.axe.run('.townpic', { resultTypes: ['violations'] })).violations.map((v) => v.id)); check('axe finds nothing', axe.length === 0, axe.join());
+    await page.click('.towntags button[aria-label^="School"]', { force: true }); await page.waitForSelector('.towninfo .t'); await page.waitForTimeout(300); await page.screenshot({ path: shots + 'full-info.png' }); await page.keyboard.press('Escape'); check('Escape closes the panel first', await page.locator('.towninfo .t').count() === 0 && await covers());
+    await page.keyboard.press('Escape'); await page.waitForTimeout(900); const back = await box(); check('then leaves full screen', back.width === card.width && Math.abs(back.height - 333) < 2 && await sharp(), Math.round(back.height)); check('and the button keeps the focus or the town does', await page.evaluate(() => !!document.activeElement.closest('.townpic')));
+    for (const [w, h] of [[740, 360], [820, 1180], [1440, 900]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(300); await page.click('[aria-label="Full screen"]'); await page.waitForTimeout(1300); check(`${w}x${h}: covers the screen`, await covers() && await sharp()); await page.screenshot({ path: shots + `full-${w}.png` }); if (w === 1440) { const at = await place(page, 'School'); await page.mouse.move(700, 500); await page.mouse.wheel(0, -200); await page.waitForTimeout(700); check('the wheel zooms', await place(page, 'School') !== at); } await page.click('text=Exit'); await page.waitForTimeout(300); }
+    await page.click('[aria-label="Full screen"]'); await page.click('.towntags button[aria-label^="Gravity dam"]'); await page.waitForURL('**/attempt/**'); check('a structure with repeats starts them from full screen', true);
+    check('no page errors', page.errors.length === 0, page.errors.join('; '));
   },
   async 'zoom buttons'() {
     const page = await reviewer('zoom', DUE); await page.home(); await page.waitForTimeout(400);

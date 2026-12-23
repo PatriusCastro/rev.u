@@ -3,7 +3,7 @@ title: Where the resultant cuts the base
 answer: C
 hint: Net moment about the toe divided by the net vertical force gives the distance from the toe.
 
-A concrete gravity dam is 14 m high, 2.5 m wide at the top and 10 m wide at the base, with a vertical upstream face. It holds back 13 m of water with no tailwater. Uplift varies linearly from full hydrostatic pressure at the heel to zero at the toe. Use 23.5 kN/m³ for concrete and 9.81 kN/m³ for water. How far from the toe does the resultant cut the base, per meter length of dam?
+A design for the town's concrete gravity dam is 14 m high, 2.5 m wide at the top and 10 m wide at the base, with a vertical upstream face. It holds back 13 m of water with no tailwater. Uplift varies linearly from full hydrostatic pressure at the heel to zero at the toe. Use 23.5 kN/m³ for concrete and 9.81 kN/m³ for water. How far from the toe does the resultant cut the base, per meter length of dam?
 
 A. 6.11 m    B. 4.75 m    C. 3.89 m    D. 1.11 m
 

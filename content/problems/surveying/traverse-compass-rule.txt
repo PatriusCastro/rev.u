@@ -3,7 +3,7 @@ title: Compass rule on one course
 answer: C
 hint: The correction is shared in proportion to course length, and it works against the error.
 
-A five-course closed traverse has a perimeter of 1,480.0 m. The departures add up to +0.42 m. Using the compass (Bowditch) rule, what correction should be applied to the departure of course CD, which is 312.4 m long?
+A five-course closed traverse beside Kuya Ben's road has a perimeter of 1,480.0 m. The departures add up to +0.42 m. Using the compass (Bowditch) rule, what correction should be applied to the departure of course CD, which is 312.4 m long?
 
 A. +0.089 m    B. −0.084 m    C. −0.089 m    D. −0.420 m
 

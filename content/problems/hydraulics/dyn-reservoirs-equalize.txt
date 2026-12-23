@@ -3,7 +3,7 @@ title: Two tanks leveling out
 answer: D
 hint: Both water surfaces move, so the head difference falls faster than in a single tank. Use an equivalent area.
 
-Two vertical-sided tanks have plan areas of 40 m² and 25 m². They are joined near their floors by a short pipe that acts as a submerged orifice with area 0.02 m² and $C_d = 0.65$. At the start, the water in the larger tank stands 3 m higher than in the smaller one. How long until the levels are equal? Use $g = 9.81$ m/s².
+Two vertical-sided tanks store water for Mang Ernesto's shop. They have plan areas of 40 m² and 25 m². They are joined near their floors by a short pipe that acts as a submerged orifice with area 0.02 m² and $C_d = 0.65$. At the start, the water in the larger tank stands 3 m higher than in the smaller one. How long until the levels are equal? Use $g = 9.81$ m/s².
 
 A. 463 s    B. 2406 s    C. 1504 s    D. 926 s
 

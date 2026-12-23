@@ -3,7 +3,7 @@ title: Seepage velocity from a canal
 answer: B
 hint: Darcy's law gives the velocity over the whole cross-section. Water only moves through the open part of it.
 
-Water seeps from an irrigation canal to a drainage ditch through a sand layer. The water levels differ by 4.2 m and the flow path through the sand is 60 m long. The sand has a coefficient of permeability of 0.042 cm/s and a porosity of 0.36. Find the seepage velocity in meters per day.
+Water seeps from an irrigation canal to a drainage ditch near Paolo's home through a sand layer. The water levels differ by 4.2 m and the flow path through the sand is 60 m long. The sand has a coefficient of permeability of 0.042 cm/s and a porosity of 0.36. Find the seepage velocity in meters per day.
 
 A. 2.54 m/day    B. 7.06 m/day    C. 4.52 m/day    D. 0.91 m/day
 

@@ -3,7 +3,7 @@ title: Elevation of a station on a crest curve
 answer: B
 hint: Find the tangent elevation at the station, then the vertical offset from the tangent. On a crest the curve lies below the tangent.
 
-A symmetrical parabolic crest curve 240 m long joins a +4% grade to a −2% grade on a mountain road in Benguet. The PVI is at station 12+500.00, elevation 85.000 m. Find the elevation of the curve at station 12+440.00.
+A symmetrical parabolic crest curve 240 m long joins a +4% grade to a −2% grade on the mountain road of Kuya Ben's route. The PVI is at station 12+500.00, elevation 85.000 m. Find the elevation of the curve at station 12+440.00.
 
 A. 82.600 m    B. 82.150 m    C. 83.050 m    D. 81.700 m
 

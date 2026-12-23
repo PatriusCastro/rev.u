@@ -3,7 +3,7 @@ title: Splitting a trapezoid lot
 answer: D
 hint: The fence and each base form two smaller trapezoids of equal area. The answer is not the average of the bases.
 
-A lot is shaped like a trapezoid with parallel sides 10 m and 22 m. Two siblings will divide it with a fence parallel to those sides so that both parts have the same area. How long is the fence?
+The lot beside the building site is shaped like a trapezoid with parallel sides 10 m and 22 m. Two siblings will divide it with a fence parallel to those sides so that both parts have the same area. How long is the fence?
 
 A. 16.00 m    B. 14.83 m    C. 12.00 m    D. 17.09 m
 

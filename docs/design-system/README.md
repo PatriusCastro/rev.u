@@ -17,7 +17,7 @@ Status: first version. There is a light theme only. The contrast figures were ca
 
 1. **One main action per screen.** Only one filled green control appears on a screen. Everything else is a plain row or a text button.
 2. **Say what the work is before asking for it.** The repeats card states how many problems, how long they take and how old they are.
-3. **Understanding before speed.** Solutions open one step at a time. A hint comes before a solution.
+3. **Understanding before speed.** A hint comes before a solution. After a right answer the solution opens one step at a time; after a miss it is all there at once.
 4. **Never rely on color alone.** Due, missed and correct states always carry an icon or a word.
 5. **Calm surfaces.** White cards on a pale background, soft shadows, and color kept for meaning.
 
@@ -43,7 +43,9 @@ Status: first version. There is a light theme only. The contrast figures were ca
 | Attention | `amber`, `amber-soft`, `amber-ink` | What is due now: the streak pill, the missed pill, hints, the current schedule marker. Text on amber uses `amber-ink` on `amber-soft`. |
 | Error | `red`, `red-soft` | Wrong answers, missed problems, weak topics. Always with an icon or word. |
 
-The repeats card is the only gradient: `green` to `green-deep` at 135 degrees.
+The green gradients (repeats card, sign-in panel) run from `brand` to `brand-deep` at 135 degrees.
+
+Dark theme: every token has a `dark` value in `tokens.json`. It follows the device until the person picks a theme with the button beside Sign out. Use tokens, not fixed colors: `on-fill` for text on a green or red fill, `brand` where white text sits on green. The map, its white pins and the residents' portraits look the same in both themes.
 
 Text pairs used in the product and their contrast, calculated by hand:
 
@@ -86,7 +88,7 @@ Anything that can be tapped is at least `tap-min` (44px). Buttons and answer opt
 
 ## Elevation
 
-Three shadows, in order of height: `shadow-card` for resting cards, `shadow-float` for floating navigation and the scratch pad button, `shadow-sheet` for the scratch pad sheet on a phone. Nothing else casts a shadow.
+Three shadows, in order of height: `shadow-card` for resting cards, `shadow-float` for floating navigation and the scratch pad button, `shadow-sheet` for the scratch pad sheet on a phone. The resident's reply has a deeper one of its own, because it sits over the whole app. Nothing else casts a shadow.
 
 ## Layout
 
@@ -101,6 +103,8 @@ The app re-lays itself at two widths.
 Order on Today: the repeats card, then the remaining stops of the route, then statistics. On wider screens statistics move to a second column.
 
 Lists and forms stop growing at 640px wide so lines stay readable on a laptop.
+
+On tablets and laptops the scratch pad can be closed. The problem then moves to the middle, a "Scratch pad" button brings the pad back with the working kept, and the choice is remembered on the device.
 
 The scratch pad can be opened full screen at any width from a button in its toolbar. It then covers the whole app, navigation included, with square corners and no shadow. The problem text stays in a strip under the toolbar, in `secondary` on `bg`, with the problem's figure beside it at 136px wide on a `surface` tile. The same button or the Escape key returns to the normal view, and the working is kept.
 
@@ -128,7 +132,7 @@ Easing for everything: `cubic-bezier(.2, .8, .2, 1)`.
 | Repeat schedule | The marker moves to the new stop and pops | 300 to 400ms |
 | Hint, feedback, solution steps | Fade in and rise | 250 to 300ms |
 | Scratch pad on a phone | Sheet slides up from the bottom | 320ms |
-| Resident's reply after an answer | Slides in from the left | 500ms |
+| Resident's reply after an answer | Slides in from the left, at the top, over everything | 500ms |
 
 Nothing loops, and nothing moves without a reason. The town on Today is the one exception: its cars, boats and leaking water keep moving. These limits hold it in place:
 

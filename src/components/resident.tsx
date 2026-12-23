@@ -1,7 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { AFTER, RESIDENTS } from '@/lib/residents';
+import { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import { RESIDENTS } from '@/lib/residents';
 import type { Result, StructureId } from '@/lib/town';
+import { ic } from './ui';
 
 type Mood = 'dark' | 'lit' | Result;
 
@@ -53,32 +55,42 @@ function nextLine(pool: string, lines: readonly string[]) {
   } catch { return lines[Math.floor(Math.random() * lines.length)]; } // storage is off or damaged
 }
 
-/** Slides in after an answer: the resident tells the engineer the result, then thanks them or says how things are.
- *  `children` is the result itself, so it reads the same with or without the town. */
-export function Reply({ id, mood, tone, children }: { id: StructureId; mood: Result; tone: string; children: React.ReactNode }) {
+/** Slides in over the whole app after an answer: the resident tells the engineer the result, then thanks them or says how
+ *  things are. The page below stays usable, and the first tap, scroll or Escape there closes it. `children` is the result
+ *  itself, which the page also shows, so nothing is lost when this closes. */
+export function Reply({ id, mood, tone, line, children }: { id: StructureId; mood: Result; tone: string; line: string; children: React.ReactNode }) {
   const { name, role } = RESIDENTS[id];
-  // Only ever drawn on the device, so the line is there from the first frame and nothing below it moves.
-  const [line] = useState(() => nextLine(mood, AFTER[mood]));
+  const [open, setOpen] = useState(true);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const off = new AbortController(), on = { signal: off.signal, passive: true };
+    const outside = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    for (const type of ['pointerdown', 'wheel']) document.addEventListener(type, outside, on);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); }, on);
+    return () => off.abort();
+  }, []);
+  if (!open) return null;
+  const close = () => { box.current!.parentElement!.focus({ preventScroll: true }); setOpen(false); };
   return (
-    <div className="reply">
+    <div className="reply" ref={box}>
+      <div className={'fb bare ' + tone} role="status">{children}</div>
       <Portrait id={id} mood={mood} />
-      <div className={'fb ' + tone}>
-        <div role="status">{children}</div>
-        <p><q>{line}</q><span className="sub">{name}, {role}</span></p>
-      </div>
+      <p><q>{line}</q><span className="sub">{name}, {role}</span></p>
+      <button type="button" className="ib flat" aria-label="Close the message" onClick={close}><X {...ic} /></button>
     </div>
   );
 }
 
-/** A resident of the town and one line. Never used in mock exams. */
-export function Says({ id, mood }: { id: StructureId; mood: 'dark' | 'lit' }) {
+/** A resident of the town and one line: `story` beside a problem, or the next of their own lines on Today. */
+export function Says({ id, mood, story }: { id: StructureId; mood: 'dark' | 'lit'; story?: string }) {
   const { name, role, [mood]: lines } = RESIDENTS[id];
-  const [line, setLine] = useState('');
+  const [line, setLine] = useState(story ?? '');
   useEffect(() => {
+    if (story) return;
     // The device picks the line, so the server leaves the space empty and it fills in here.
     const f = requestAnimationFrame(() => setLine(nextLine(id + mood, lines)));
     return () => cancelAnimationFrame(f);
-  }, [id, mood, lines]);
+  }, [id, mood, lines, story]);
   return (
     <div className="says">
       <Portrait id={id} mood={mood} />

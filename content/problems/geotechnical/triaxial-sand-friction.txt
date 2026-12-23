@@ -3,7 +3,7 @@ title: Drained triaxial test on clean sand
 answer: A
 hint: The deviator stress is not the major principal stress. Add the cell pressure first.
 
-A consolidated-drained triaxial test is run on a clean sand ($c = 0$). The cell pressure is 80 kPa and the deviator stress at failure is 200 kPa. Find the angle of internal friction.
+A consolidated-drained triaxial test is run on a clean sand ($c = 0$) from behind Paolo's retaining wall. The cell pressure is 80 kPa and the deviator stress at failure is 200 kPa. Find the angle of internal friction.
 
 A. 33.75°    B. 25.38°    C. 29.05°    D. 45.58°
 

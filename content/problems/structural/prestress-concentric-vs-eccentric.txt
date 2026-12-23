@@ -3,7 +3,7 @@ title: Concentric versus eccentric prestress
 answer: B
 hint: For each case find the moment that just brings the bottom fiber to zero stress, then turn that moment into a uniform load on the span.
 
-Two identical simply supported beams, each 300 mm wide and 600 mm deep and spanning 10 m, carry an effective prestress of 1200 kN. In beam 1 the tendon is at the centroid. In beam 2 it is straight, 180 mm below the centroid. No tension is allowed at the bottom fiber. How much more total uniform load (self-weight included) can beam 2 carry than beam 1?
+Two identical simply supported beams for Teacher Joy's school, each 300 mm wide and 600 mm deep and spanning 10 m, carry an effective prestress of 1200 kN. In beam 1 the tendon is at the centroid. In beam 2 it is straight, 180 mm below the centroid. No tension is allowed at the bottom fiber. How much more total uniform load (self-weight included) can beam 2 carry than beam 1?
 
 A. 26.88 kN/m    B. 17.28 kN/m    C. 9.60 kN/m    D. 8.64 kN/m
 

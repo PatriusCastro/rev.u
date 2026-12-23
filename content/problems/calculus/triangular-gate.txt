@@ -3,7 +3,7 @@ title: Force on a triangular gate
 answer: B
 hint: Find the width of the plate at depth $h$. Pressure grows with depth, so do not assume the force acts at half the height.
 
-A vertical plate in the wall of a water tank is an isosceles triangle with its 3 m base lying along the water surface and its vertex pointing straight down, 2 m below the surface. Find the total water force on one face of the plate. Use 1000 kg/m³ for water and $g = 9.81$ m/s².
+A vertical plate in the wall of the water tank at the building site is an isosceles triangle with its 3 m base lying along the water surface and its vertex pointing straight down, 2 m below the surface. Find the total water force on one face of the plate. Use 1000 kg/m³ for water and $g = 9.81$ m/s².
 
 A. 29.43 kN    B. 19.62 kN    C. 39.24 kN    D. 9.81 kN
 

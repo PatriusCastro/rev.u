@@ -3,7 +3,7 @@ title: Pumping from a water-table aquifer
 answer: D
 hint: In a water-table aquifer the saturated thickness changes with radius, so the heads appear squared.
 
-A well in an unconfined sand aquifer in Pampanga fully penetrates to the impervious base. During steady pumping, the water table is 18.5 m above the base in an observation well 12 m away and 20.2 m above the base in a second observation well 40 m away. The hydraulic conductivity is $3.5 \times 10^{-4}$ m/s. Find the pumping rate.
+Mang Ernesto's well in an unconfined sand aquifer fully penetrates to the impervious base. During steady pumping, the water table is 18.5 m above the base in an observation well 12 m away and 20.2 m above the base in a second observation well 40 m away. The hydraulic conductivity is $3.5 \times 10^{-4}$ m/s. Find the pumping rate.
 
 A. 120.2 L/s    B. 138.3 L/s    C. 2.64 L/s    D. 60.1 L/s
 

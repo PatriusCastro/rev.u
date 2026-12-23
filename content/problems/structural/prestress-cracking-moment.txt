@@ -3,7 +3,7 @@ title: Cracking moment of a prestressed beam
 answer: D
 hint: Cracking starts when the bottom fiber tension reaches the modulus of rupture. The prestress compression must be canceled first.
 
-A rectangular prestressed beam is 300 mm wide and 650 mm deep. The effective prestress is 1000 kN at 200 mm below the centroid. Concrete has $f'_c = 35$ MPa and modulus of rupture $f_r = 0.62\sqrt{f'_c}$. Take compression as negative. Find the moment that cracks the bottom fiber.
+A rectangular prestressed beam in Teacher Joy's school is 300 mm wide and 650 mm deep. The effective prestress is 1000 kN at 200 mm below the centroid. Concrete has $f'_c = 35$ MPa and modulus of rupture $f_r = 0.62\sqrt{f'_c}$. Take compression as negative. Find the moment that cracks the bottom fiber.
 
 A. 308.3 kN·m    B. 185.8 kN·m    C. 169.2 kN·m    D. 385.8 kN·m
 

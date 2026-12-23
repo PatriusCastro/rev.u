@@ -3,7 +3,7 @@ title: Midspan moment of a fixed beam
 answer: A
 hint: The midspan moment is the simple-beam moment minus the end moment.
 
-A fixed–fixed beam spans 8 m and carries a uniform load of 18 kN/m over its whole length. EI is constant. Find the bending moment at midspan.
+A fixed–fixed beam of Mika's bridge spans 8 m and carries a uniform load of 18 kN/m over its whole length. EI is constant. Find the bending moment at midspan.
 
 A. 48 kN·m    B. 72 kN·m    C. 96 kN·m    D. 144 kN·m
 

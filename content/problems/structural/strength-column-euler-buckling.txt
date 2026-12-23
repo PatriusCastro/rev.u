@@ -3,7 +3,7 @@ title: Buckling load of a fixed-pinned column
 answer: B
 hint: The end conditions set the effective length. Look up K for one fixed end and one pinned end.
 
-A steel column 5 m long is fixed at its base and pinned at its top. Its smaller moment of inertia is $25 \times 10^6$ mm⁴. Take $E = 200$ GPa. Find the Euler critical buckling load.
+A steel column at Ate Grace's inn, 5 m long, is fixed at its base and pinned at its top. Its smaller moment of inertia is $25 \times 10^6$ mm⁴. Take $E = 200$ GPa. Find the Euler critical buckling load.
 
 A. 1974 kN    B. 4028 kN    C. 7896 kN    D. 493 kN
 

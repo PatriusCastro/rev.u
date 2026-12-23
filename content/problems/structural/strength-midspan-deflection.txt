@@ -3,7 +3,7 @@ title: Deflection under two loads
 answer: D
 hint: Find the deflection from each load with its own formula, then add. Keep everything in N and mm.
 
-A simply supported steel beam spans 6 m. It carries a uniform load of 20 kN/m over the full span and a 50 kN point load at midspan. Take $E = 200$ GPa and $I = 80 \times 10^6$ mm⁴. Find the midspan deflection.
+A simply supported steel beam at Ate Grace's inn spans 6 m. It carries a uniform load of 20 kN/m over the full span and a 50 kN point load at midspan. Take $E = 200$ GPa and $I = 80 \times 10^6$ mm⁴. Find the midspan deflection.
 
 A. 21.09 mm    B. 29.88 mm    C. 18.28 mm    D. 35.16 mm
 

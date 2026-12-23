@@ -3,7 +3,7 @@ title: Degree of saturation of a soil core
 answer: C
 hint: Find the water content from the dry mass, then the void ratio from the dry density.
 
-A soil core with a volume of 950 cm³ has a mass of 1805 g. After oven drying, its mass is 1560 g. The specific gravity of solids is 2.70 and the density of water is 1 g/cm³. Find the degree of saturation of the core.
+A soil core from behind Paolo's retaining wall has a volume of 950 cm³ and a mass of 1805 g. After oven drying, its mass is 1560 g. The specific gravity of solids is 2.70 and the density of water is 1 g/cm³. Find the degree of saturation of the core.
 
 A. 56.89%    B. 39.17%    C. 65.82%    D. 25.79%
 

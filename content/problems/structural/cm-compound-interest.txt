@@ -3,7 +3,7 @@ title: Loan for a mixer
 answer: B
 hint: The interest earns interest each year, so raise the growth factor to the number of years.
 
-A contractor borrows ₱500,000 to buy a concrete mixer at 8% interest compounded annually. Use $F = P(1 + i)^n$. How much does the contractor owe at the end of 5 years if nothing is paid before then?
+The contractor of Lia's building borrows ₱500,000 to buy a concrete mixer at 8% interest compounded annually. Use $F = P(1 + i)^n$. How much does the contractor owe at the end of 5 years if nothing is paid before then?
 
 A. ₱700,000    B. ₱734,664    C. ₱793,437    D. ₱680,245
 

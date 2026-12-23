@@ -5,9 +5,11 @@ import { rankTopics, dailyTarget, finalSweep, streak, weekDays } from '../src/li
 import { parseProblem } from '../src/lib/content.ts';
 import { inline, rich } from '../src/lib/math.ts';
 import { STRUCTURES, WORK, inTownOrder, outcomes, townLight } from '../src/lib/town.ts';
-import { AFTER, RESIDENTS, setLine, speaker } from '../src/lib/residents.ts';
+import { RESIDENTS, setLine, speaker } from '../src/lib/residents.ts';
+import { STORIES, story } from '../src/lib/stories.ts';
 import { VERTEX, homes, people, structure, world } from '../src/lib/town-mesh.ts';
 import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 
 test('day arithmetic', () => {
   assert.equal(addDays('2026-12-31', 1), '2027-01-01');
@@ -122,14 +124,30 @@ test('town shapes are whole triangles with real numbers', () => {
   }
 });
 
+const TONE = /fail|pass(ing|ed)? rate|passing|disappoint|let (us|me|them) down|ashamed|angry|lazy|hurry|wrong|\u2014/i;
 test('residents: enough lines, none twice, none out of tone', () => {
-  const lines = [...Object.values(RESIDENTS).flatMap((r) => [r.dark, r.lit]), ...Object.values(AFTER)];
+  const lines = Object.values(RESIDENTS).flatMap((r) => [r.dark, r.lit]);
   assert.equal(Object.keys(RESIDENTS).length, STRUCTURES.length);
   for (const l of lines) assert.ok(l.length >= 3, 'at least three a state');
-  for (const l of Object.values(AFTER).flat()) assert.match(l, /Engineer/, 'an answer is spoken to the engineer');
   const all = lines.flat();
   assert.equal(new Set(all).size, all.length, 'a line used in two places could show twice in a row');
-  for (const l of all) assert.doesNotMatch(l, /fail|pass(ing|ed)? rate|passing|disappoint|let (us|me|them) down|ashamed|angry|lazy|hurry|wrong|\u2014/i, l);
+  for (const l of all) assert.doesNotMatch(l, TONE, l);
+});
+
+test('stories: every problem in the town has its own, with no numbers in it', () => {
+  const root = join(import.meta.dirname, '..', 'content', 'problems'), topics = new Set<string>(STRUCTURES.flatMap((s) => [...s.topics]));
+  const files = readdirSync(root, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && f.name.endsWith('.txt'));
+  const inTown = files.filter((f) => topics.has(parseProblem(readFileSync(join(f.parentPath, f.name), 'utf8')).topic)).map((f) => f.name.slice(0, -4));
+  assert.deepEqual(Object.keys(STORIES).sort(), inTown.sort(), 'a new problem needs a story in src/lib/stories.ts');
+  const asks = Object.values(STORIES).map(([, ask]) => ask), done = Object.values(STORIES).map(([, , d]) => d), miss = Object.values(STORIES).map(([, , , m]) => m);
+  assert.equal(new Set(asks).size, asks.length); assert.equal(new Set(done).size, done.length); assert.equal(new Set(miss).size, miss.length);
+  for (const id of Object.keys(STORIES)) {
+    const s = story('any/' + id);
+    for (const l of Object.values(s)) { assert.doesNotMatch(l, TONE, l); assert.doesNotMatch(l, /\d/, 'numbers belong to the problem: ' + l); assert.ok(l.length <= 125, l); }
+    for (const l of [s.right, s.miss, s.guess]) assert.match(l, /Engineer/, 'an answer is spoken to the engineer');
+    assert.ok(s.guess.includes(STORIES[id][0]), 'the reply names what the problem is about');
+    assert.doesNotMatch(s.miss, /tomorrow/, 'the title above it says when it comes back');
+  }
 });
 
 test('residents: the structure with the most repeats due speaks, then turns by day', () => {

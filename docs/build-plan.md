@@ -32,8 +32,9 @@ Written 21 November 2026. The design is recorded in [design-system/](design-syst
 | Mistake notebook | Bookmarks and notes | |
 | Spaced repeats | Interactive figures | |
 | Daily review plan and streak | Offline use | |
-| Timed mock exam | Dark theme | |
+| Timed mock exam | | |
 | PDF personal library | | |
+| Dark theme | | |
 
 ## Exam facts the app depends on
 
@@ -49,7 +50,7 @@ The PRC website refused connections on the day this was researched. Rows marked 
 
 ## How it works
 
-A reviewer reads a short lesson, studies a worked example, then solves problems. Each solution opens one step at a time, so they can attempt the next step before seeing it. Every wrong answer goes into the mistake notebook and returns on a schedule.
+A reviewer reads a short lesson, studies a worked example, then solves problems. After a right answer the solution opens one step at a time, so they can attempt the next step before seeing it. After a miss it opens whole. Every wrong answer goes into the mistake notebook and returns on a schedule.
 
 ```mermaid
 flowchart LR
@@ -106,7 +107,7 @@ The intervals and the weighting are starting values, to be adjusted after the pi
 | Today | Starts due repeats, sees the next stops of the day, the daily target, the streak and the week's activity |
 | Subjects and topics | Browses the three subjects and their topics with accuracy for each |
 | Lesson | Reads the concept, formulas and worked examples for one topic |
-| Problem | Answers, asks for a hint, works on the scratch pad, then reveals the solution one step at a time |
+| Problem | Answers, asks for a hint, works on the scratch pad, then reads the solution: all of it after a miss, one step at a time after a right answer |
 | Set summary | Sees what moved forward and what comes back |
 | Mistake notebook | Reviews missed problems, grouped by when they are due |
 | Mock exam | Sits a timed set for one subject and gets results at the end |

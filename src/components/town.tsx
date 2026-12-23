@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from 'react';
-import { Check, Clock, Minus, Plus, X } from 'lucide-react';
+import { Check, Clock, Maximize, Minimize, Minus, Plus, X } from 'lucide-react';
 import { speaker } from '@/lib/residents';
 import { setTown, startPractice, startStructure } from '@/app/actions';
 import type { Structure } from '@/lib/data';
@@ -31,6 +31,7 @@ export function Town({ structures, seen, day, foot, children }: { structures: St
   const [scene, setScene] = useState<Scene | null>(null);
   const [failed, setFailed] = useState(false);
   const [plan, setPlan] = useState(false);
+  const [full, setFull] = useState(false);
   const [open, setOpen] = useState<StructureId | null>(null);
   const [starting, start] = useTransition();
   const host = useRef<HTMLDivElement>(null);
@@ -63,6 +64,7 @@ export function Town({ structures, seen, day, foot, children }: { structures: St
     const { structures, seen } = latest.current;
     scene.mount(host.current, { damage: damageOf(structures), seen, tags: tags.current, onPick: (id) => latest.current.pick(id) });
   }, [scene]);
+  useEffect(() => { scene?.setFull(full); }, [scene, full]);
   useEffect(() => { scene?.update({ damage: damageOf(structures), seen }); }, [scene, structures, seen]);
 
   if (!scene) return <div className={failed ? undefined : 'townwait'}>{children}</div>;
@@ -70,7 +72,12 @@ export function Town({ structures, seen, day, foot, children }: { structures: St
   const resident = speaker(structures, day);
   const view = (on: boolean) => { setPlan(on); scene.setPlan(on); };
   const keys = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') setOpen(null);
+    if (e.key === 'Escape') { if (open) setOpen(null); else setFull(false); }
+    else if (e.key === 'Tab' && full) { // the page behind is covered, so Tab goes round inside the town
+      const all = [...e.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled)')], edge = e.shiftKey ? all[0] : all[all.length - 1];
+      if (document.activeElement !== edge && !(e.shiftKey && document.activeElement === e.currentTarget)) return;
+      (e.shiftKey ? all[all.length - 1] : all[0]).focus();
+    }
     else if (e.key === 'ArrowLeft') scene.turn(-.2);
     else if (e.key === 'ArrowRight') scene.turn(.2);
     else if (e.key === '+' || e.key === '=') scene.zoomBy(1.25);
@@ -81,7 +88,7 @@ export function Town({ structures, seen, day, foot, children }: { structures: St
 
   return (
     <section className="card town" aria-label="Your town">
-      <div className="townpic" ref={host} tabIndex={0} role="group" aria-label="The town. Left and right arrow keys turn it, plus and minus zoom." onKeyDown={keys}>
+      <div className={'townpic' + (full ? ' full' : '')} ref={host} tabIndex={0} role={full ? 'dialog' : 'group'} aria-modal={full || undefined} aria-label="The town. Left and right arrow keys turn it, plus and minus zoom." onKeyDown={keys}>
         <div className="towntags">
           {structures.map((s) => (
             <button key={s.id} type="button" ref={(el) => { tags.current[s.id] = el; }} className={s.due ? 'due' : s.missed ? 'later' : undefined} disabled={starting}
@@ -95,7 +102,11 @@ export function Town({ structures, seen, day, foot, children }: { structures: St
             <button type="button" aria-pressed={!plan} onClick={() => view(false)}>3D</button>
             <button type="button" aria-pressed={plan} onClick={() => view(true)}>2D plan</button>
           </div>
-          <form action={setTown.bind(null, false)}><Submit>Hide the town</Submit></form>
+          <div>
+            {!full && <form action={setTown.bind(null, false)}><Submit>Hide the town</Submit></form>}
+            {/* Focused by hand: Safari does not focus a tapped button, and Escape is heard from inside the town. */}
+            <button type="button" className="size" aria-label={full ? 'Exit full screen' : 'Full screen'} onClick={(e) => { e.currentTarget.focus(); setFull(!full); }}>{full ? <><Minimize {...ic} />Exit</> : <Maximize {...ic} />}</button>
+          </div>
         </div>
         <Zoom scene={scene} />
         <div className="towninfo" role="status">

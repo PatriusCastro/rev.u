@@ -3,7 +3,7 @@ title: Best rectangular drainage channel
 answer: B
 hint: For the most efficient rectangular section, write the width and the hydraulic radius in terms of the depth alone.
 
-A rectangular concrete drainage channel ($n = 0.013$) on a slope of 0.0016 must carry 4 m³/s. It is to have the most efficient rectangular section. Find the required bottom width.
+A rectangular concrete drainage channel ($n = 0.013$) for Aling Rosa's field, on a slope of 0.0016, must carry 4 m³/s. It is to have the most efficient rectangular section. Find the required bottom width.
 
 A. 1.01 m    B. 2.02 m    C. 1.45 m    D. 2.90 m
 

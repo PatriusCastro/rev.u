@@ -3,7 +3,7 @@ title: Uniformity of a river sand
 answer: C
 hint: The uniformity coefficient uses only two of the three sizes, and the effective size is one of them.
 
-A sieve analysis of sand quarried from the Pampanga River gives $D_{10} = 0.12$ mm, $D_{30} = 0.45$ mm and $D_{60} = 1.30$ mm. Find the uniformity coefficient $C_u = D_{60}/D_{10}$.
+A sieve analysis of river sand for the drain behind Paolo's retaining wall gives $D_{10} = 0.12$ mm, $D_{30} = 0.45$ mm and $D_{60} = 1.30$ mm. Find the uniformity coefficient $C_u = D_{60}/D_{10}$.
 
 A. 2.89    B. 1.30    C. 10.83    D. 3.75
 
