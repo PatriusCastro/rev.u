@@ -1,6 +1,6 @@
 // What the town's residents say. Tone: funny and soft. People are bored, dramatic or sleepy, never cross with the
 // reviewer, and kinder after a miss. No line mentions failing, passing rates or letting anyone down.
-import { STRUCTURES, townLight, type Answered, type Light, type Repeat, type Result, type StructureId } from './town.ts';
+import { STRUCTURES, townLight, type Answered, type Light, type Repeat, type StructureId } from './town.ts';
 
 export type Resident = { name: string; role: string; dark: readonly string[]; lit: readonly string[] };
 
@@ -86,34 +86,6 @@ export const RESIDENTS: Record<StructureId, Resident> = {
     'The ducks used the crossing. I nearly cried.',
     'The signal is back. I waved at it, out of habit.',
   ] },
-};
-
-/** Said to the reviewer, the town's engineer, straight after an answer: thanks when it is right, news when it is not. */
-export const AFTER: Record<Result, readonly string[]> = {
-  miss: [
-    'Engineer, the light is resting. So is the cat. No rush.',
-    'Engineer, the steps are just below. I will hold the candle.',
-    'Engineer, sit with us. There is ice cream soup.',
-    'Engineer, we have plenty of candle. See you tomorrow.',
-    'Engineer, the cat blinked at you slowly. It likes you.',
-    'Thank you for trying, Engineer. Your chair is still here.',
-  ],
-  right: [
-    'Thank you, Engineer. The chicken is dancing.',
-    'Thank you, Engineer. Someone clapped. Then everyone did.',
-    'Thank you, Engineer. I can see my soup. It has carrots.',
-    'Thank you, Engineer. Even the carabao looked up.',
-    'Thank you, Engineer. We saved you the good chair.',
-    'Thank you, Engineer. I am telling the ducks first.',
-    'Thank you, Engineer. I waved at the light bulb.',
-    'Thank you, Engineer. The cat approves. That is rare.',
-  ],
-  guess: [
-    'Engineer, the bulb is blinking. We are being patient.',
-    'Engineer, the cat opened one eye. That is a maybe.',
-    'Engineer, the light came to say hello. It will be back.',
-    'Thank you, Engineer. Lucky days are welcome here.',
-  ],
 };
 
 /** Who speaks on Today: the structure with the most repeats due, then the most missed today. With every light on,

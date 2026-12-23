@@ -7,6 +7,7 @@ import { inline } from '@/lib/math';
 import { daysBetween, dayOf } from '@/lib/schedule';
 import { problemTitle, townState } from '@/lib/data';
 import { setLine } from '@/lib/residents';
+import { story } from '@/lib/stories';
 import { outcomes } from '@/lib/town';
 import { homes } from '@/lib/town-mesh';
 import { Problem } from '@/components/problem';
@@ -57,7 +58,7 @@ export default async function Attempt({ params, searchParams }: PageProps<'/atte
         questionId={q.id} bodyHtml={inline(q.body)} figure={q.figure} hintHtml={inline(q.hint)}
         choices={(q.choices as { key: string; text: string }[]).map((c) => ({ key: c.key, html: inline(c.text) }))}
         stage={rep && !rep.cleared_at ? String(rep.interval) : null} deadline={deadline} label={quiz}
-        town={outcome && { ...outcome, seen: all ? seen / all : 0 }}
+        town={outcome && { ...outcome, seen: all ? seen / all : 0, story: story(q.id) }}
         saved={mock ? answered.get(q.id)?.choice ?? null : undefined}
         answered={mock ? ids.map((x) => answered.has(x)) : undefined}
       />

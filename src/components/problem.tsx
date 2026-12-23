@@ -55,19 +55,22 @@ export function Problem(p: ProblemProps) {
     if ('error' in r) { setError(r.error); router.refresh(); return; }
     if ('saved' in r) { if (then) await then(); else router.refresh(); return; }
     setResult(r);
+    if (!r.correct) setShown(r.steps.length); // after a miss there is nothing left to try first, so nothing to tap for
   });
   const choose = (key: string) => { setPicked(key); if (!mock) send(key); };
 
   // A miss or a guess shows the solution first, then the map. A sure answer shows the map first.
   const learn = !!result && (!result.correct || guess);
-  // Bring what comes first into view above the docked button, but never push the result off the top.
+  // Line the page up under the reply, starting as high as still shows the first step, or the map, above the docked button.
   useEffect(() => {
     if (!result) return;
-    const box = page.current!, top = box.getBoundingClientRect(), said = box.querySelector('.after')!, first = said.nextElementSibling!;
-    const under = first.getBoundingClientRect().bottom + 8 - (top.bottom - box.querySelector('.dock')!.clientHeight), room = said.getBoundingClientRect().top - top.top - 12;
-    (said as HTMLElement).focus({ preventScroll: true }); // the tapped choice is disabled now; the next Tab goes on from here
-    if (under > 0) box.scrollBy({ top: Math.min(under, room), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }, [result]);
+    const box = page.current!, view = box.getBoundingClientRect(), y = (q: string) => box.querySelector(q)?.getBoundingClientRect();
+    const reply = box.querySelector<HTMLElement>('.reply'), under = reply ? reply.offsetTop + reply.offsetHeight + 12 : view.top + 12;
+    const room = view.bottom - box.querySelector('.dock')!.clientHeight - ((learn ? null : y('.townans')) ?? y('.steps li') ?? y('.after'))!.bottom - 8;
+    const tops = ['.q', '.opts', '.after'].flatMap((q) => y(q)?.top ?? []).map((top) => top - under).filter((by) => box.scrollTop + by >= 0);
+    box.querySelector<HTMLElement>('.after')!.focus({ preventScroll: true }); // the tapped choice is disabled now; the next Tab goes on from here
+    if (reply || room < 0) box.scrollBy({ top: tops.find((by) => room + by >= 0) ?? tops.at(-1), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [result, learn]);
 
   const state = (key: string) => !result ? '' : key === result.answer ? 'right' : key === picked ? 'wrong' : '';
 
@@ -93,12 +96,12 @@ export function Problem(p: ProblemProps) {
       <div className="solve">
         <div className="scroll" ref={page}>
           <div className="grp">
-            {p.town && !mock && <div><p className="place"><b>{p.town.name}</b><span className="sub">{p.town.work}</span></p><Says id={p.town.id} mood={p.town.before[p.town.id].power < 1 ? 'dark' : 'lit'} /></div>}
+            {p.town && !mock && <div><p className="place"><b>{p.town.name}</b><span className="sub">{p.town.work}</span></p><Says id={p.town.id} mood={p.town.before[p.town.id].power < 1 ? 'dark' : 'lit'} story={p.town.story.ask} /></div>}
             <div className="q" dangerouslySetInnerHTML={{ __html: p.bodyHtml }} />
             {p.figure && <div className="card figc fig" dangerouslySetInnerHTML={{ __html: p.figure }} />}
           </div>
           <div className="grp">
-            {!mock && <label className="check"><input type="checkbox" checked={guess} disabled={!!result || pending} onChange={(e) => setGuess(e.target.checked)} />I am guessing</label>}
+            {!mock && !result && <label className="check"><input type="checkbox" checked={guess} disabled={pending} onChange={(e) => setGuess(e.target.checked)} />I am guessing</label>}
             <div className="opts">
               {p.choices.map((c) => (
                 <button key={c.key} className={state(c.key) || (pending && picked === c.key ? 'saving' : undefined)} disabled={!!result || pending} aria-busy={pending && picked === c.key} aria-pressed={mock ? picked === c.key : undefined} onClick={() => choose(c.key)}>
@@ -132,7 +135,7 @@ export function Problem(p: ProblemProps) {
             )}
           </div>
           {error && !result && <p className="alert" role="alert">{error}</p>}
-          {outcome && <div className="after" tabIndex={-1}>{p.town ? <Reply id={p.town.id} mood={outcome} tone={tone}>{said}</Reply> : <div className={'fb ' + tone} role="status">{said}</div>}</div>}
+          {outcome && <div className="after" tabIndex={-1}>{p.town && <Reply id={p.town.id} mood={outcome} tone={tone} line={p.town.story[outcome]}>{said}</Reply>}<div className={`fb ${tone}${p.town ? ' bare small' : ''}`} role={p.town ? undefined : 'status'}>{said}</div></div>}
           {!learn && map}
           {result && (
             <div className="grp">
@@ -140,7 +143,7 @@ export function Problem(p: ProblemProps) {
               <ol className="steps">{result.steps.slice(0, shown).map((s, i) => <li key={i}><span dangerouslySetInnerHTML={{ __html: s }} /></li>)}</ol>
               {shown < result.steps.length
                 ? <button className="btn sec full" onClick={() => setShown(shown + 1)}>Show next step ({shown} of {result.steps.length})</button>
-                : <p className="sub" style={{ margin: 0, textAlign: 'center' }}>All steps shown</p>}
+                : result.correct && <p className="sub" style={{ margin: 0, textAlign: 'center' }}>All steps shown</p>}
             </div>
           )}
           {learn && map}

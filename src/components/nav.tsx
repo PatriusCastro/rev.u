@@ -3,6 +3,7 @@ import Link, { useLinkStatus } from 'next/link';
 import { usePathname } from 'next/navigation';
 import { CalendarCheck, Layers, NotebookTabs, Folder, PenLine } from 'lucide-react';
 import { SignOut } from './sign-out';
+import { ThemeToggle } from './theme';
 import { Logo, ic } from './ui';
 
 const ITEMS = [
@@ -28,7 +29,7 @@ export function Nav() {
       {ITEMS.map(({ href, label, Icon }) => (
         <Link key={href} href={href} aria-current={active(href) ? 'page' : undefined}><NavIcon Icon={Icon} />{label}</Link>
       ))}
-      <div className="out"><SignOut variant="row" /></div>
+      <div className="out"><ThemeToggle variant="row" /><SignOut variant="row" /></div>
     </nav>
   );
 }
