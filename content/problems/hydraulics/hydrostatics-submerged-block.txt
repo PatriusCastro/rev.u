@@ -3,7 +3,7 @@ title: Lowering a concrete block into the sea
 answer: D
 hint: The cable carries the block's weight less the buoyant force. Use the seawater's unit weight.
 
-A crane lowers a solid concrete block, 0.4 m by 0.5 m by 0.6 m, into the sea at a port in Subic. Concrete weighs 23.5 kN/m³ and seawater weighs 10.1 kN/m³. Find the cable tension when the block hangs fully submerged and at rest.
+A crane lowers a solid concrete block, 0.4 m by 0.5 m by 0.6 m, into the sea at the port that ships Aling Rosa's rice. Concrete weighs 23.5 kN/m³ and seawater weighs 10.1 kN/m³. Find the cable tension when the block hangs fully submerged and at rest.
 
 A. 1.64 kN    B. 4.03 kN    C. 2.82 kN    D. 1.61 kN
 

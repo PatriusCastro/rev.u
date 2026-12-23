@@ -3,7 +3,7 @@ title: Space-mean speed from spot speeds
 answer: D
 hint: Space-mean speed is not the plain average of the spot speeds. Work with the reciprocals.
 
-Six cars pass a radar point on a provincial road with spot speeds 48, 62, 75, 54, 81 and 66 km/h. Find the space-mean speed.
+Six cars pass Jun's radar point on a provincial road with spot speeds 48, 62, 75, 54, 81 and 66 km/h. Find the space-mean speed.
 
 A. 64.33 km/h    B. 51.91 km/h    C. 60.28 km/h    D. 62.30 km/h
 

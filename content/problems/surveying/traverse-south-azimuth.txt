@@ -3,7 +3,7 @@ title: Back bearing from a south azimuth
 answer: C
 hint: Change the azimuth to one measured from north before reducing it to a bearing.
 
-In a field book, the azimuth of line AB is recorded as 203°20′, measured clockwise from south. What is the bearing of line BA?
+In the field book for Kuya Ben's road, the azimuth of line AB is recorded as 203°20′, measured clockwise from south. What is the bearing of line BA?
 
 A. N 23°20′ E    B. S 66°40′ W    C. S 23°20′ W    D. N 66°40′ E
 

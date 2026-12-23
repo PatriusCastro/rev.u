@@ -3,7 +3,7 @@ title: Runoff volume into a reservoir
 answer: A
 hint: Only the rainfall excess runs off. Convert the depth to meters and the area to square meters.
 
-A storm drops 65 mm of rain over a 2.8 km² catchment that feeds a small reservoir in Iloilo. Infiltration and other losses during the storm total 23 mm. Assuming all of the rainfall excess reaches the reservoir, find the runoff volume.
+A storm drops 65 mm of rain over a 2.8 km² catchment that feeds the small reservoir behind the town's dam. Infiltration and other losses during the storm total 23 mm. Assuming all of the rainfall excess reaches the reservoir, find the runoff volume.
 
 A. 117 600 m³    B. 182 000 m³    C. 64 400 m³    D. 11 760 m³
 

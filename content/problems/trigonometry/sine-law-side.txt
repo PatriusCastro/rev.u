@@ -2,7 +2,7 @@ topic: trigonometry/sine-cosine-law
 answer: C
 hint: You know side a and the angle opposite it. That pair unlocks the sine law.
 
-In triangle ABC, $A = 40°$, $B = 60°$ and $a = 10$ cm. Find side $b$.
+On Kuya Ben's map, in triangle ABC, $A = 40°$, $B = 60°$ and $a = 10$ cm. Find side $b$.
 
 A. 7.42 cm    B. 11.70 cm    C. 13.47 cm    D. 15.32 cm
 

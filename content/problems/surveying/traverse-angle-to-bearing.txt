@@ -3,7 +3,7 @@ title: Bearing from a measured angle
 answer: D
 hint: Turn the angle clockwise from the azimuth of BA, then reduce the azimuth to a bearing.
 
-At station B of a traverse, the azimuth of line BA is 220°30′, measured clockwise from north. The angle turned clockwise from BA to BC is 105°10′. What is the bearing of BC?
+At station B of a traverse along Kuya Ben's road, the azimuth of line BA is 220°30′, measured clockwise from north. The angle turned clockwise from BA to BC is 105°10′. What is the bearing of BC?
 
 A. S 64°40′ E    B. N 55°40′ W    C. S 34°20′ E    D. N 34°20′ W
 

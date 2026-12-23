@@ -3,7 +3,7 @@ title: Arranging the letters of LEVEL
 answer: B
 hint: Some letters repeat. Divide by the factorial of each repeat count.
 
-How many different arrangements can be made from all the letters of the word LEVEL?
+The letters fell off the LEVEL sign at Jun's crossing. How many different arrangements can be made from all the letters of the word LEVEL?
 
 A. 120    B. 30    C. 60    D. 20
 

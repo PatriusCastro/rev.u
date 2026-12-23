@@ -3,7 +3,7 @@ title: Which supplier sent the bad bar
 answer: B
 hint: Find what share of all bars are defective and from Y, out of all defective bars.
 
-Supplier X provides 70% of a project's steel bars and supplier Y provides 30%. Of X's bars, 1% are defective; of Y's, 4% are. A bar picked at random is defective. What is the probability it came from Y?
+Supplier X provides 70% of the steel bars for the project at Jun's crossing and supplier Y provides 30%. Of X's bars, 1% are defective; of Y's, 4% are. A bar picked at random is defective. What is the probability it came from Y?
 
 A. 0.300    B. 0.632    C. 0.368    D. 0.040
 

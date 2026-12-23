@@ -3,7 +3,7 @@ title: Bending stress in a dressed apitong joist
 answer: B
 hint: Use the dressed dimensions, not the nominal ones. The depth is the one that gets squared.
 
-A floor joist of apitong has a nominal size of 50 mm × 200 mm and a dressed size of 45 mm × 190 mm, set with the 190 mm side vertical. It spans 4.0 m, simply supported, and carries a uniform load of 2.5 kN/m including its own weight. Find the actual bending stress.
+A floor joist of apitong at Ate Grace's inn has a nominal size of 50 mm × 200 mm and a dressed size of 45 mm × 190 mm, set with the 190 mm side vertical. It spans 4.0 m, simply supported, and carries a uniform load of 2.5 kN/m including its own weight. Find the actual bending stress.
 
 A. 15.00 MPa    B. 18.47 MPa    C. 36.94 MPa    D. 77.97 MPa
 

@@ -3,7 +3,7 @@ title: Bottom chord of a carport truss
 answer: A
 hint: Find the support reactions by symmetry, then balance the joint at one support.
 
-A small carport truss is a single triangle. Its horizontal bottom chord is 6 m long, supported by a pin at the left end and a roller at the right end. The apex is 4 m directly above the middle of the bottom chord, and two straight rafters join the apex to the supports. A vertical load of 60 kN acts at the apex. Ignore the self-weight of the members. Find the force in the bottom chord.
+The small carport truss at Ate Grace's inn is a single triangle. Its horizontal bottom chord is 6 m long, supported by a pin at the left end and a roller at the right end. The apex is 4 m directly above the middle of the bottom chord, and two straight rafters join the apex to the supports. A vertical load of 60 kN acts at the apex. Ignore the self-weight of the members. Find the force in the bottom chord.
 
 A. 22.5 kN tension    B. 37.5 kN tension    C. 40.0 kN tension    D. 30.0 kN compression
 

@@ -3,7 +3,7 @@ title: Open box from a GI sheet
 answer: B
 hint: Write the volume in terms of the cut size $x$, then set its derivative to zero. Keep $x$ under 20 cm.
 
-A tinsmith makes an open box from a 60 cm by 40 cm galvanized iron sheet by cutting equal squares from the four corners and folding up the sides. What is the largest volume the box can have?
+A tinsmith at the building site makes an open box for nails from a 60 cm by 40 cm galvanized iron sheet by cutting equal squares from the four corners and folding up the sides. What is the largest volume the box can have?
 
 A. 7500 cm³    B. 8450 cm³    C. 8000 cm³    D. 8296 cm³
 

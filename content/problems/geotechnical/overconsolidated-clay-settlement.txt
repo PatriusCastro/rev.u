@@ -3,7 +3,7 @@ title: Overconsolidated clay under a fill
 answer: B
 hint: Compare the final stress with the preconsolidation pressure. Each part of the stress path has its own index.
 
-A 5 m clay layer has, at its middle, a present effective stress of 80 kPa and a preconsolidation pressure of 120 kPa. Its void ratio is 0.90, compression index $C_c = 0.30$ and swell index $C_s = 0.05$. A road embankment adds 90 kPa at the middle of the layer. Find the primary consolidation settlement.
+A 5 m clay layer near Paolo's retaining wall has, at its middle, a present effective stress of 80 kPa and a preconsolidation pressure of 120 kPa. Its void ratio is 0.90, compression index $C_c = 0.30$ and swell index $C_s = 0.05$. A road embankment adds 90 kPa at the middle of the layer. Find the primary consolidation settlement.
 
 A. 258.4 mm    B. 142.6 mm    C. 43.1 mm    D. 281.6 mm
 

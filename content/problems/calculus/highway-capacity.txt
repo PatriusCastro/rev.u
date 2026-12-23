@@ -3,7 +3,7 @@ title: Capacity of a highway lane
 answer: A
 hint: Flow is density times speed. Write it as a function of density alone and find where it peaks.
 
-On one lane of a provincial highway, speed falls linearly with density: $v = 80\left(1 - \dfrac{k}{120}\right)$, with $v$ in km/h and $k$ in vehicles per km. What is the maximum flow the lane can carry?
+On one lane of the provincial highway past the building site, speed falls linearly with density: $v = 80\left(1 - \dfrac{k}{120}\right)$, with $v$ in km/h and $k$ in vehicles per km. What is the maximum flow the lane can carry?
 
 A. 2400 veh/h    B. 4800 veh/h    C. 9600 veh/h    D. 1200 veh/h
 

@@ -3,7 +3,7 @@ title: Load allowed by the deflection limit
 answer: C
 hint: Set the midspan deflection of a uniformly loaded simple span equal to L/360 and solve for w.
 
-A tanguile beam, dressed 100 mm wide and 250 mm deep, spans 4.5 m simply supported. $E = 10\,000$ MPa. Deflection is limited to $L/360$. What uniform load makes the midspan deflection reach the limit?
+A tanguile beam at Ate Grace's inn, dressed 100 mm wide and 250 mm deep, spans 4.5 m simply supported. $E = 10\,000$ MPa. Deflection is limited to $L/360$. What uniform load makes the midspan deflection reach the limit?
 
 A. 4.57 kN/m    B. 15.24 kN/m    C. 3.05 kN/m    D. 12.19 kN/m
 

@@ -3,7 +3,7 @@ title: Stopping sight distance on a downgrade
 answer: D
 hint: Add the distance traveled before the brakes act to the braking distance. Decide whether going downhill helps or hurts the brakes.
 
-A car travels at 90 km/h down a 3% grade on Kennon Road. The driver's perception-reaction time is 2.5 s and the coefficient of friction is 0.30. Using $S = \dfrac{vt}{3.6} + \dfrac{v^2}{254(f \pm G)}$ with $v$ in km/h, find the stopping sight distance.
+A car on Kuya Ben's route travels at 90 km/h down a 3% grade. The driver's perception-reaction time is 2.5 s and the coefficient of friction is 0.30. Using $S = \dfrac{vt}{3.6} + \dfrac{v^2}{254(f \pm G)}$ with $v$ in km/h, find the stopping sight distance.
 
 A. 159.14 m    B. 168.80 m    C. 118.11 m    D. 180.61 m
 

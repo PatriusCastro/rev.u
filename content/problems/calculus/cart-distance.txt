@@ -3,7 +3,7 @@ title: Distance of a test cart
 answer: A
 hint: The cart reverses wherever its velocity is zero. Integrate each piece separately and add their sizes.
 
-A test cart moves along a straight track with velocity $v = t^2 - 6t + 8$ m/s, where $t$ is in seconds. What total distance does it travel from $t = 0$ to $t = 5$ s?
+A test cart at the building site moves along a straight track with velocity $v = t^2 - 6t + 8$ m/s, where $t$ is in seconds. What total distance does it travel from $t = 0$ to $t = 5$ s?
 
 A. 9.33 m    B. 6.67 m    C. 4.00 m    D. 10.67 m
 

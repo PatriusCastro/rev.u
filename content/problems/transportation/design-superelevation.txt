@@ -3,7 +3,7 @@ title: Superelevation for a design speed
 answer: B
 hint: Friction and superelevation share the job of holding the car on the curve. Keep the speed in km/h for this form of the formula.
 
-A curve of radius 250 m on a national highway in Pangasinan is designed for 80 km/h. Side friction is taken as $f = 0.14$. Using $e + f = \dfrac{v^2}{127R}$ with $v$ in km/h and $R$ in m, find the required superelevation rate.
+A curve of radius 250 m on the national highway of Kuya Ben's route is designed for 80 km/h. Side friction is taken as $f = 0.14$. Using $e + f = \dfrac{v^2}{127R}$ with $v$ in km/h and $R$ in m, find the required superelevation rate.
 
 A. 0.2016    B. 0.0616    C. 0.3416    D. 0.1008
 

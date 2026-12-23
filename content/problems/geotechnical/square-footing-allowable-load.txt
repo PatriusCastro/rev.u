@@ -3,7 +3,7 @@ title: Allowable column load on a square footing
 answer: C
 hint: Use the square footing form of Terzaghi's equation, divide by the factor of safety, then multiply by the area.
 
-A column in a Cebu mall sits on a 2 m by 2 m square footing founded 1.5 m deep in sand with $\gamma = 18.5$ kN/m³, $c = 0$ and $\phi = 32°$. The water table is deep. Use Terzaghi's factors $N_q = 28.52$ and $N_\gamma = 26.87$ and a factor of safety of 3 on the gross ultimate capacity. Find the allowable column load.
+A column in the clinic where Paolo trains sits on a 2 m by 2 m square footing founded 1.5 m deep in sand with $\gamma = 18.5$ kN/m³, $c = 0$ and $\phi = 32°$. The water table is deep. Use Terzaghi's factors $N_q = 28.52$ and $N_\gamma = 26.87$ and a factor of safety of 3 on the gross ultimate capacity. Find the allowable column load.
 
 A. 396.4 kN    B. 1718.0 kN    C. 1585.5 kN    D. 4756.4 kN
 

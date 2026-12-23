@@ -3,7 +3,7 @@ title: Diver's absolute pressure
 answer: C
 hint: Seawater is heavier than fresh water, and the question asks for absolute pressure.
 
-A diver inspecting a pier off Cebu works 18 m below the sea surface. Seawater has specific gravity 1.03 and the atmospheric pressure is 101.3 kPa. Find the absolute pressure on the diver. Use $\gamma_w = 9.81$ kN/m³.
+A diver inspecting the town pier near Aling Rosa's field works 18 m below the sea surface. Seawater has specific gravity 1.03 and the atmospheric pressure is 101.3 kPa. Find the absolute pressure on the diver. Use $\gamma_w = 9.81$ kN/m³.
 
 A. 181.88 kPa    B. 277.88 kPa    C. 283.18 kPa    D. 119.84 kPa
 

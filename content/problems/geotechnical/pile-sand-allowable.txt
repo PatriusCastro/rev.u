@@ -3,7 +3,7 @@ title: Allowable load on a pile in sand
 answer: C
 hint: Skin friction uses the average effective stress along the pile; end bearing uses the stress at the tip.
 
-A 450 mm diameter bored pile is installed 12 m into a dry sand with $\gamma = 18$ kN/m³. The water table is well below the tip. Use $K = 1.2$ and $\delta = 24°$ for skin friction, $f_s = K\sigma'_v\tan\delta$ with $\sigma'_v$ averaged over the pile length, and end bearing $q'N_qA_p$ with $N_q = 55$, ignoring any limit on tip resistance or critical depth. With a factor of safety of 3, find the allowable load.
+A 450 mm diameter bored pile for Paolo's clinic is installed 12 m into a dry sand with $\gamma = 18$ kN/m³. The water table is well below the tip. Use $K = 1.2$ and $\delta = 24°$ for skin friction, $f_s = K\sigma'_v\tan\delta$ with $\sigma'_v$ averaged over the pile length, and end bearing $q'N_qA_p$ with $N_q = 55$, ignoring any limit on tip resistance or critical depth. With a factor of safety of 3, find the allowable load.
 
 A. 326.3 kN    B. 1282.4 kN    C. 956.1 kN    D. 901.7 kN
 

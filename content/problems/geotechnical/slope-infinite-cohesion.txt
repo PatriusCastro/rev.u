@@ -3,7 +3,7 @@ title: Infinite slope with cohesion
 answer: A
 hint: Add a cohesion term to the friction term. The cohesion term uses the depth of the slip plane.
 
-A long cut slope at 28° is underlain by a firm layer 5 m below the surface, and the slip plane is expected along that interface. The soil above has $\gamma = 18.5$ kN/m³, $c = 12$ kPa and $\phi = 22°$, with no water. Using $FS = \dfrac{c}{\gamma H\cos^2\beta\tan\beta} + \dfrac{\tan\phi}{\tan\beta}$, find the factor of safety.
+The long cut slope above Paolo's street, at 28°, is underlain by a firm layer 5 m below the surface, and the slip plane is expected along that interface. The soil above has $\gamma = 18.5$ kN/m³, $c = 12$ kPa and $\phi = 22°$, with no water. Using $FS = \dfrac{c}{\gamma H\cos^2\beta\tan\beta} + \dfrac{\tan\phi}{\tan\beta}$, find the factor of safety.
 
 A. 1.073    B. 0.760    C. 1.004    D. 1.867
 

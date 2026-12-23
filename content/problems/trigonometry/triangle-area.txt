@@ -2,7 +2,7 @@ topic: trigonometry/sine-cosine-law
 answer: A
 hint: You have two sides and the angle between them. The area formula uses the sine of that angle.
 
-Two sides of a triangular lot are 12 m and 15 m, and the angle between them is 35°. Find the area of the lot.
+Two sides of the triangular lot where Kuya Ben parks are 12 m and 15 m, and the angle between them is 35°. Find the area of the lot.
 
 A. 51.62 m²    B. 73.73 m²    C. 90.00 m²    D. 103.24 m²
 

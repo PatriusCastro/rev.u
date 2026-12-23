@@ -3,7 +3,7 @@ title: Middle support of a two-span beam
 answer: C
 hint: The middle support of a continuous beam takes more than its tributary share.
 
-A continuous floor beam in a school building rests on three simple supports, giving two equal spans of 5 m each. It carries a uniform load of 24 kN/m over both spans. EI is constant. Find the reaction at the middle support.
+A continuous floor beam in Mika's school building rests on three simple supports, giving two equal spans of 5 m each. It carries a uniform load of 24 kN/m over both spans. EI is constant. Find the reaction at the middle support.
 
 A. 45 kN    B. 120 kN    C. 150 kN    D. 180 kN
 

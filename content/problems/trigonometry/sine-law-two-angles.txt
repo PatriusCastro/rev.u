@@ -3,7 +3,7 @@ title: Side from two angles
 answer: B
 hint: Find angle C first. Side c sits across from it.
 
-In triangle ABC, $A = 35°$, $B = 75°$ and $a = 20$ m. Find side c.
+Kuya Ben drives around a triangle of straight roads. In triangle ABC, $A = 35°$, $B = 75°$ and $a = 20$ m. Find side c.
 
 A. 33.68 m    B. 32.77 m    C. 12.21 m    D. 30.00 m
 

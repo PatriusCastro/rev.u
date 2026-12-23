@@ -3,7 +3,7 @@ title: Tip deflection of a cantilever
 answer: B
 hint: Find the tip deflection from each load separately and add. Keep EI in kN·m².
 
-A 3 m steel cantilever supporting a balcony carries a uniform load of 6 kN/m over its whole length and a 25 kN point load at the free end. E = 200 GPa and I = 80 × 10⁶ mm⁴. Find the deflection at the free end.
+A 3 m steel cantilever supporting a balcony beside Mika's bridge carries a uniform load of 6 kN/m over its whole length and a 25 kN point load at the free end. E = 200 GPa and I = 80 × 10⁶ mm⁴. Find the deflection at the free end.
 
 A. 14.06 mm    B. 17.86 mm    C. 15.40 mm    D. 24.19 mm
 

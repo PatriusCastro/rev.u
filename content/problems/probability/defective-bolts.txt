@@ -3,7 +3,7 @@ title: Two defective bolts
 answer: C
 hint: Without replacing, the second draw has one fewer bolt and one fewer defective.
 
-A box holds 12 bolts, 3 of them defective. Two bolts are drawn at random without replacement. What is the probability that both are defective?
+A box at Jun's crossing holds 12 bolts for the signal post, 3 of them defective. Two bolts are drawn at random without replacement. What is the probability that both are defective?
 
 A. 1/16    B. 1/11    C. 1/22    D. 3/22
 

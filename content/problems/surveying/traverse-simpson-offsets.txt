@@ -3,7 +3,7 @@ title: Area between a creek and a fence
 answer: B
 hint: Count the intervals first. In Simpson's rule the weights go 1, 4, 2, 4, ..., 4, 1.
 
-A straight fence runs along one side of a farm lot in Nueva Ecija, and a creek curves away from it. Offsets from the fence to the creek, taken every 12 m, are 0, 5.6, 8.9, 9.8, 8.1, 4.7 and 0 m. Find the area between the fence and the creek by Simpson's one-third rule.
+A straight fence runs along one side of a farm lot beside Kuya Ben's road, and a creek curves away from it. Offsets from the fence to the creek, taken every 12 m, are 0, 5.6, 8.9, 9.8, 8.1, 4.7 and 0 m. Find the area between the fence and the creek by Simpson's one-third rule.
 
 A. 445.20 m²    B. 457.60 m²    C. 432.80 m²    D. 228.80 m²
 

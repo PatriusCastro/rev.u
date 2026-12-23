@@ -3,7 +3,7 @@ title: Pull and sag together
 answer: D
 hint: Two conditions differ from standardization: the pull and the support. Find each correction with the pull actually used.
 
-A 50 m steel tape is correct when fully supported under a pull of 50 N. It is used to measure one full 50 m span held only at its two ends, with a pull of 80 N. The tape has cross-sectional area 3 mm², $E = 200$ GPa and weighs 0.25 N/m. Temperature is at standard. What is the total correction for this span?
+A 50 m steel tape for the survey of Kuya Ben's road is correct when fully supported under a pull of 50 N. It is used to measure one full 50 m span held only at its two ends, with a pull of 80 N. The tape has cross-sectional area 3 mm², $E = 200$ GPa and weighs 0.25 N/m. Temperature is at standard. What is the total correction for this span?
 
 A. +53.4 mm    B. −53.4 mm    C. −127.7 mm    D. −48.4 mm
 

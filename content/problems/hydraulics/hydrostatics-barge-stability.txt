@@ -3,7 +3,7 @@ title: Metacentric height of a barge
 answer: C
 hint: The center of buoyancy is at half the draft. The barge rolls about its long axis, so think about which dimension gets cubed.
 
-A rectangular barge 10 m long and 4 m wide floats in fresh water with a draft of 1.2 m. Its center of gravity is 1.5 m above the bottom. Find the metacentric height for rolling about the long axis.
+A rectangular barge with Aling Rosa's rice, 10 m long and 4 m wide, floats in fresh water with a draft of 1.2 m. Its center of gravity is 1.5 m above the bottom. Find the metacentric height for rolling about the long axis.
 
 A. 6.04 m    B. 2.01 m    C. 0.21 m    D. 0.81 m
 

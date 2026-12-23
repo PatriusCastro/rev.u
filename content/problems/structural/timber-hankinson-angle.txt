@@ -3,7 +3,7 @@ title: Allowable stress at an angle to the grain
 answer: B
 hint: Check your formula at θ = 0: it must give the stress parallel to the grain.
 
-A sloping rafter of apitong bears on a tie beam so that the load acts at 35° to the grain of the tie beam. Allowable compression parallel to grain $F_c = 11$ MPa and perpendicular to grain $F_{c\perp} = 3.0$ MPa. Using Hankinson's formula, find the allowable compressive stress at this angle.
+A sloping rafter of apitong at Ate Grace's inn bears on a tie beam so that the load acts at 35° to the grain of the tie beam. Allowable compression parallel to grain $F_c = 11$ MPa and perpendicular to grain $F_{c\perp} = 3.0$ MPa. Using Hankinson's formula, find the allowable compressive stress at this angle.
 
 A. 3.94 MPa    B. 5.86 MPa    C. 8.37 MPa    D. 3.76 MPa
 

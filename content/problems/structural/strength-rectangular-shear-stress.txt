@@ -3,7 +3,7 @@ title: Peak shear stress in a rectangular beam
 answer: B
 hint: Shear stress is not uniform over the depth. The peak at the neutral axis is larger than the average.
 
-A rectangular concrete beam section is 200 mm wide and 400 mm deep. At a support the vertical shear is 120 kN. Treat the section as homogeneous and uncracked. Find the maximum shear stress.
+A rectangular concrete beam section at Ate Grace's inn is 200 mm wide and 400 mm deep. At a support the vertical shear is 120 kN. Treat the section as homogeneous and uncracked. Find the maximum shear stress.
 
 A. 1.50 MPa    B. 2.25 MPa    C. 3.00 MPa    D. 4.50 MPa
 

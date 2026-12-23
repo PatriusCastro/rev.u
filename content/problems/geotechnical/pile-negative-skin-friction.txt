@@ -3,7 +3,7 @@ title: Downdrag from a settling fill
 answer: D
 hint: The friction grows linearly with depth in the fill, so integrate a triangle.
 
-A 400 mm diameter pile passes through a newly placed clay fill 3 m thick at a reclamation site in Manila Bay, then into dense sand. The fill has $\gamma_f = 17$ kN/m³ and is settling relative to the pile. Take $K = 0.5$ and $\delta = 20°$. Using $Q_n = \dfrac{pK\gamma_f H_f^2\tan\delta}{2}$, find the downdrag force on the pile.
+A 400 mm diameter pile passes through a newly placed clay fill 3 m thick at a reclamation site near Paolo's home, then into dense sand. The fill has $\gamma_f = 17$ kN/m³ and is settling relative to the pile. Take $K = 0.5$ and $\delta = 20°$. Using $Q_n = \dfrac{pK\gamma_f H_f^2\tan\delta}{2}$, find the downdrag force on the pile.
 
 A. 34.99 kN    B. 5.83 kN    C. 16.44 kN    D. 17.49 kN
 

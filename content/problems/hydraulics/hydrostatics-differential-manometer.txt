@@ -3,7 +3,7 @@ title: Differential manometer between pipes at different levels
 answer: D
 hint: Walk from A to B through the tube. The water columns in the two legs are not the same height, because B sits higher.
 
-Two water pipes A and B are joined by a mercury differential manometer. Pipe B is 0.60 m higher than pipe A. The mercury in the leg connected to A stands 150 mm lower than in the leg connected to B, and water fills the rest of both legs. Find $p_A - p_B$. Mercury has specific gravity 13.6; use $\gamma_w = 9.81$ kN/m³.
+Two water pipes A and B near Aling Rosa's field are joined by a mercury differential manometer. Pipe B is 0.60 m higher than pipe A. The mercury in the leg connected to A stands 150 mm lower than in the leg connected to B, and water fills the rest of both legs. Find $p_A - p_B$. Mercury has specific gravity 13.6; use $\gamma_w = 9.81$ kN/m³.
 
 A. 18.54 kPa    B. 12.65 kPa    C. 25.90 kPa    D. 24.43 kPa
 

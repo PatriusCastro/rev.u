@@ -3,7 +3,7 @@ title: Water in a spherical tank
 answer: D
 hint: The water fills a segment of the sphere. Its height is the water depth.
 
-A spherical water tank has an inside radius of 3 m. The water in it is 1.2 m deep at the lowest point. How much water is in the tank?
+The spherical water tank at the building site has an inside radius of 3 m. The water in it is 1.2 m deep at the lowest point. How much water is in the tank?
 
 A. 35.29 m³    B. 22.62 m³    C. 56.55 m³    D. 11.76 m³
 

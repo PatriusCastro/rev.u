@@ -3,7 +3,7 @@ title: Absolute maximum moment from a truck
 answer: C
 hint: Find where the resultant of the two axles acts, then let midspan split the gap between it and the heavier axle.
 
-A two-axle truck crosses a simply supported bridge span of 10 m. The rear axle carries 120 kN and the front axle 80 kN, spaced 5 m apart. Find the absolute maximum bending moment in the span. Use the rule: the maximum moment occurs under the heavier axle when midspan bisects the distance between that axle and the resultant of the axles.
+A two-axle truck crosses Mika's bridge, a simply supported span of 10 m. The rear axle carries 120 kN and the front axle 80 kN, spaced 5 m apart. Find the absolute maximum bending moment in the span. Use the rule: the maximum moment occurs under the heavier axle when midspan bisects the distance between that axle and the resultant of the axles.
 
 A. 300 kN·m    B. 180 kN·m    C. 320 kN·m    D. 500 kN·m
 

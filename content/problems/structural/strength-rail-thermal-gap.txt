@@ -3,7 +3,7 @@ title: Steel rail with an expansion gap
 answer: A
 hint: First find how much the rail would grow if it were free. Only the part beyond the gap is stopped.
 
-A steel rail 12 m long is laid on a hot afternoon in Pampanga between two rigid stops, with a gap of 1.5 mm left at one end. The temperature then rises by a further 25°C. Take $\alpha = 11.7 \times 10^{-6}$ per °C and $E = 200$ GPa. Find the compressive stress in the rail.
+A steel rail 12 m long is laid on a hot afternoon near Ate Grace's inn between two rigid stops, with a gap of 1.5 mm left at one end. The temperature then rises by a further 25°C. Take $\alpha = 11.7 \times 10^{-6}$ per °C and $E = 200$ GPa. Find the compressive stress in the rail.
 
 A. 33.5 MPa    B. 58.5 MPa    C. 25.0 MPa    D. 83.5 MPa
 

@@ -3,7 +3,7 @@ title: Infinite slope with parallel seepage
 answer: C
 hint: Seepage cuts the normal effective stress but not the driving weight.
 
-A hillside in Benguet slopes at 20°. During the rainy season the ground water rises to the surface and seeps parallel to the slope. The soil has $c = 0$, $\phi = 32°$ and $\gamma_{sat} = 19.5$ kN/m³. Using $FS = \dfrac{\gamma'}{\gamma_{sat}}\cdot\dfrac{\tan\phi}{\tan\beta}$ with $\gamma_w = 9.81$ kN/m³, find the factor of safety.
+The hillside above Paolo's home slopes at 20°. During the rainy season the ground water rises to the surface and seeps parallel to the slope. The soil has $c = 0$, $\phi = 32°$ and $\gamma_{sat} = 19.5$ kN/m³. Using $FS = \dfrac{\gamma'}{\gamma_{sat}}\cdot\dfrac{\tan\phi}{\tan\beta}$ with $\gamma_w = 9.81$ kN/m³, find the factor of safety.
 
 A. 1.717    B. 0.770    C. 0.853    D. 0.289
 

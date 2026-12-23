@@ -3,7 +3,7 @@ title: Number with reversed digits
 answer: B
 hint: Write the number as 10t + u and its reverse as 10u + t.
 
-The digits of a two-digit number add up to 11. When the digits are reversed, the new number is 27 more than the original. What is the original number?
+The gate of the building site has a two-digit number. Its digits add up to 11. When the digits are reversed, the new number is 27 more than the original. What is the original number?
 
 A. 74    B. 47    C. 38    D. 56
 

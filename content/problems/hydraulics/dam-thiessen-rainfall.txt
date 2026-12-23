@@ -3,7 +3,7 @@ title: Thiessen average over a basin
 answer: D
 hint: Each gauge counts in proportion to its polygon area, not equally.
 
-Four rain gauges serve a 125 km² river basin in Bukidnon. During one storm they recorded 82 mm, 105 mm, 64 mm and 120 mm. Their Thiessen polygon areas inside the basin are 18 km², 52 km², 41 km² and 14 km², in the same order. Find the average rainfall over the basin by the Thiessen method.
+Four rain gauges serve the 125 km² river basin above the town's dam. During one storm they recorded 82 mm, 105 mm, 64 mm and 120 mm. Their Thiessen polygon areas inside the basin are 18 km², 52 km², 41 km² and 14 km², in the same order. Find the average rainfall over the basin by the Thiessen method.
 
 A. 92.75 mm    B. 87.53 mm    C. 84.50 mm    D. 89.92 mm
 

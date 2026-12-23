@@ -3,7 +3,7 @@ title: Angle by the sine law
 answer: A
 hint: You know angle A and the side across from it, plus side b. That pair is what the sine law needs.
 
-In triangle ABC, $A = 50°$, $a = 15$ cm and $b = 10$ cm. Find angle B.
+On Kuya Ben's map, in triangle ABC, $A = 50°$, $a = 15$ cm and $b = 10$ cm. Find angle B.
 
 A. 30.71°    B. 59.29°    C. 149.29°    D. 33.33°
 

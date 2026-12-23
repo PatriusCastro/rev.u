@@ -3,7 +3,7 @@ title: Glass tetrahedron paperweight
 answer: B
 hint: The top vertex sits above the centroid of the base triangle. Find that height, then use one third of base area times height.
 
-A glass paperweight is a regular tetrahedron with every edge 6 cm. What is its volume?
+The glass paperweight in the site office is a regular tetrahedron with every edge 6 cm. What is its volume?
 
 A. 31.18 cm³    B. 25.46 cm³    C. 18.00 cm³    D. 76.37 cm³
 

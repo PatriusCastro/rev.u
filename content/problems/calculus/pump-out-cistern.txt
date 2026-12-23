@@ -3,7 +3,7 @@ title: Emptying a cistern
 answer: D
 hint: A slice of water at height $y$ above the bottom must rise to the outlet, not just to the rim.
 
-A vertical cylindrical cistern has a radius of 1.5 m and a depth of 4 m, and is full of water. All the water is pumped out through a pipe whose outlet is 1 m above the top of the cistern. How much work is needed? Use 1000 kg/m³ for water and $g = 9.81$ m/s².
+The vertical cylindrical cistern at the building site has a radius of 1.5 m and a depth of 4 m, and is full of water. All the water is pumped out through a pipe whose outlet is 1 m above the top of the cistern. How much work is needed? Use 1000 kg/m³ for water and $g = 9.81$ m/s².
 
 A. 554.7 kJ    B. 1386.9 kJ    C. 277.4 kJ    D. 832.1 kJ
 

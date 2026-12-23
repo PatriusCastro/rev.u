@@ -3,7 +3,7 @@ title: Open mercury manometer on a water main
 answer: B
 hint: Walk from the pipe to the open end. Add $\gamma h$ going down, subtract going up.
 
-A U-tube manometer is attached to a water main. From the center of the pipe, water fills the left leg down to the mercury surface 0.40 m below the pipe center. In the right leg, which is open to the air, the mercury stands 0.25 m higher than in the left leg. Find the gauge pressure at the pipe center. Mercury has specific gravity 13.6; use $\gamma_w = 9.81$ kN/m³.
+A U-tube manometer is attached to the water main beside Aling Rosa's field. From the center of the pipe, water fills the left leg down to the mercury surface 0.40 m below the pipe center. In the right leg, which is open to the air, the mercury stands 0.25 m higher than in the left leg. Find the gauge pressure at the pipe center. Mercury has specific gravity 13.6; use $\gamma_w = 9.81$ kN/m³.
 
 A. 37.28 kPa    B. 29.43 kPa    C. 33.35 kPa    D. 30.90 kPa
 

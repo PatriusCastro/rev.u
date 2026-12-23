@@ -3,7 +3,7 @@ title: Lowest point of a sag curve
 answer: C
 hint: The lowest point is where the grade along the curve becomes zero. Measure its distance from the PVC, not from the PVI.
 
-A symmetrical parabolic sag curve 200 m long joins a −3% grade to a +2% grade. The PVI is at station 5+400.00, elevation 120.000 m. Find the station and elevation of the lowest point of the curve.
+On Kuya Ben's route, a symmetrical parabolic sag curve 200 m long joins a −3% grade to a +2% grade. The PVI is at station 5+400.00, elevation 120.000 m. Find the station and elevation of the lowest point of the curve.
 
 A. 5+380.00, 121.400 m    B. 5+400.00, 121.250 m    C. 5+420.00, 121.200 m    D. 5+400.00, 120.000 m
 

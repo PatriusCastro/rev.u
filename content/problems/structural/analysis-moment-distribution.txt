@@ -3,7 +3,7 @@ title: Moment distribution for a two-span beam
 answer: D
 hint: Find the distribution factors at the middle support from 4EI/L, then carry half to each far end.
 
-A beam ABC is fixed at A and C and rests on a simple support at B. Span AB is 6 m and carries a uniform load of 20 kN/m. Span BC is 4 m and carries no load. EI is constant. Use stiffness $4EI/L$ and a carry-over factor of ½. Find the magnitude of the moment at A after one cycle of moment distribution.
+A beam ABC at Mika's bridge is fixed at A and C and rests on a simple support at B. Span AB is 6 m and carries a uniform load of 20 kN/m. Span BC is 4 m and carries no load. EI is constant. Use stiffness $4EI/L$ and a carry-over factor of ½. Find the magnitude of the moment at A after one cycle of moment distribution.
 
 A. 60 kN·m    B. 78 kN·m    C. 84 kN·m    D. 72 kN·m
 

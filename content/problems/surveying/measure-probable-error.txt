@@ -3,7 +3,7 @@ title: Probable error of a baseline
 answer: A
 hint: Find the mean and each residual first. The mean is more reliable than any single measurement.
 
-A baseline in Laguna is taped six times under the same conditions, giving 245.326, 245.318, 245.331, 245.322, 245.329 and 245.320 m. Find the probable error of the mean, using the factor 0.6745.
+A baseline beside Kuya Ben's road is taped six times under the same conditions, giving 245.326, 245.318, 245.331, 245.322, 245.329 and 245.320 m. Find the probable error of the mean, using the factor 0.6745.
 
 A. ±1.42 mm    B. ±3.48 mm    C. ±2.11 mm    D. ±1.30 mm
 

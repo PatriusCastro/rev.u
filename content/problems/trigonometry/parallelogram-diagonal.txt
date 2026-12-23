@@ -3,7 +3,7 @@ title: Longer diagonal of a parallelogram
 answer: C
 hint: The longer diagonal is across from the obtuse angle of the parallelogram.
 
-A parallelogram has sides 10 cm and 6 cm, and one of its angles is 70°. Find the length of the longer diagonal.
+A bent road sign on Kuya Ben's route is now a parallelogram. It has sides 10 cm and 6 cm, and one of its angles is 70°. Find the length of the longer diagonal.
 
 A. 9.74 cm    B. 11.66 cm    C. 13.31 cm    D. 16.00 cm
 

@@ -3,7 +3,7 @@ title: Lot area from coordinates
 answer: D
 hint: List the corners in order around the lot and repeat the first one at the end.
 
-The corners of a lot in Cavite have these coordinates in meters (x east, y north), listed in order around the boundary: A (0.00, 0.00), B (86.40, 12.50), C (94.20, 71.80), D (18.60, 63.00). What is the area of the lot?
+The corners of a lot beside Kuya Ben's road have these coordinates in meters (x east, y north), listed in order around the boundary: A (0.00, 0.00), B (86.40, 12.50), C (94.20, 71.80), D (18.60, 63.00). What is the area of the lot?
 
 A. 9,625.14 m²    B. 6,069.06 m²    C. 2,406.29 m²    D. 4,812.57 m²
 

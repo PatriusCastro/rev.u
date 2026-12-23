@@ -3,7 +3,7 @@ title: Rising pile of sand
 answer: C
 hint: Use the fact that height equals radius to write the cone's volume in terms of height only.
 
-A conveyor at a quarry in Rizal drops sand at 0.6 m³/min. The sand forms a cone whose height is always equal to its base radius. How fast is the height rising when the pile is 2 m high?
+A conveyor at the building site drops sand at 0.6 m³/min. The sand forms a cone whose height is always equal to its base radius. How fast is the height rising when the pile is 2 m high?
 
 A. 0.150 m/min    B. 0.0159 m/min    C. 0.0477 m/min    D. 0.0955 m/min
 

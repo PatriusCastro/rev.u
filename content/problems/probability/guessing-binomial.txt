@@ -3,7 +3,7 @@ title: Guessing on a quiz
 answer: A
 hint: Ten independent tries, each right with probability 1/4. That is a binomial.
 
-A quiz has 10 multiple-choice items, each with 4 choices. A student guesses every item. What is the probability of getting exactly 3 right?
+A quiz at the school near Jun's crossing has 10 multiple-choice items, each with 4 choices. A student guesses every item. What is the probability of getting exactly 3 right?
 
 A. 0.250    B. 0.002    C. 0.776    D. 0.300
 

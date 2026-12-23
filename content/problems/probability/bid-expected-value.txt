@@ -3,7 +3,7 @@ title: Expected value of a bid
 answer: C
 hint: Each outcome times its probability, then add. The lost bid cost counts as negative.
 
-A contractor spends ₱30,000 preparing a bid. If the bid wins, which has a 40% chance, the net profit is ₱500,000. If it loses, the ₱30,000 is lost. What is the expected gain from bidding?
+A contractor spends ₱30,000 preparing a bid to repair Jun's crossing. If the bid wins, which has a 40% chance, the net profit is ₱500,000. If it loses, the ₱30,000 is lost. What is the expected gain from bidding?
 
 A. ₱200,000    B. ₱188,000    C. ₱182,000    D. ₱170,000
 

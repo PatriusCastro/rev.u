@@ -3,7 +3,7 @@ title: Active thrust with a surcharge
 answer: D
 hint: Split the pressure diagram into a rectangle from the surcharge and a triangle from the soil. Each acts at a different height.
 
-A 6 m vertical, smooth retaining wall holds back dry sand with a level surface. The sand has $\gamma = 18$ kN/m³, $c = 0$ and $\phi = 30°$. A uniform surcharge of 20 kPa from a parking area acts on the backfill. Using Rankine's theory, find the total active thrust per meter of wall and its height above the base.
+The 6 m vertical, smooth retaining wall beside Paolo's home holds back dry sand with a level surface. The sand has $\gamma = 18$ kN/m³, $c = 0$ and $\phi = 30°$. A uniform surcharge of 20 kPa from a parking area acts on the backfill. Using Rankine's theory, find the total active thrust per meter of wall and its height above the base.
 
 A. 108.0 kN/m at 2.00 m    B. 148.0 kN/m at 2.00 m    C. 148.0 kN/m at 3.00 m    D. 148.0 kN/m at 2.27 m
 

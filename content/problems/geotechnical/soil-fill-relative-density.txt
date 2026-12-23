@@ -3,7 +3,7 @@ title: Relative density of a compacted sand fill
 answer: A
 hint: Strip the water out of the field unit weight before you find the void ratio.
 
-A sand fill behind a seawall in Cebu is tested in place. Its moist unit weight is 19.2 kN/m³ at a water content of 16%. The specific gravity of solids is 2.66. Laboratory tests on the same sand give a maximum void ratio of 0.86 and a minimum void ratio of 0.48. Using $\gamma_w = 9.81$ kN/m³, find the relative density of the fill.
+The sand fill behind the seawall near Paolo's home is tested in place. Its moist unit weight is 19.2 kN/m³ at a water content of 16%. The specific gravity of solids is 2.66. Laboratory tests on the same sand give a maximum void ratio of 0.86 and a minimum void ratio of 0.48. Using $\gamma_w = 9.81$ kN/m³, find the relative density of the fill.
 
 A. 74.59%    B. 25.41%    C. 63.69%    D. 32.96%
 

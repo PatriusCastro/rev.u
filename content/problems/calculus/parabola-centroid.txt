@@ -3,7 +3,7 @@ title: Centroid between a line and a parabola
 answer: C
 hint: Find where the curves meet, then the area. For $\bar{y}$, integrate half the difference of the squares of the two curves.
 
-A region is bounded by the parabola $y = x^2$ and the line $y = 2x$. Find the $y$-coordinate of its centroid.
+A flat panel at the building site has the shape of the region bounded by the parabola $y = x^2$ and the line $y = 2x$. Find the $y$-coordinate of its centroid.
 
 A. 0.80    B. 1.00    C. 1.60    D. 3.20
 

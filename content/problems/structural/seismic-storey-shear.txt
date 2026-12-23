@@ -3,7 +3,7 @@ title: Shear in the second story
 answer: B
 hint: A story carries the forces of every level above it.
 
-A 4-story concrete moment frame has a design base shear $V = 800$ kN. Its levels (weight, height above base) are: level 1, 2000 kN at 4.0 m; level 2, 1900 kN at 7.5 m; level 3, 1900 kN at 11.0 m; roof (level 4), 1400 kN at 14.5 m. Use $T = 0.0731 h_n^{3/4}$ and, per NSCP 2015, $F_t = 0.07TV$ only when $T > 0.7$ s. Find the story shear in the second story, the story between level 1 and level 2.
+Teacher Joy's class studies a 4-story concrete moment frame. It has a design base shear $V = 800$ kN. Its levels (weight, height above base) are: level 1, 2000 kN at 4.0 m; level 2, 1900 kN at 7.5 m; level 3, 1900 kN at 11.0 m; roof (level 4), 1400 kN at 14.5 m. Use $T = 0.0731 h_n^{3/4}$ and, per NSCP 2015, $F_t = 0.07TV$ only when $T > 0.7$ s. Find the story shear in the second story, the story between level 1 and level 2.
 
 A. 519.5 kN    B. 699.1 kN    C. 800.0 kN    D. 179.7 kN
 

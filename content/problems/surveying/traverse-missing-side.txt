@@ -3,7 +3,7 @@ title: Missing side of a lot
 answer: B
 hint: Find the latitude and departure of each known course. The closing course must cancel both sums.
 
-A four-sided lot ABCD in Pampanga is surveyed as a closed traverse. The known courses are: AB, 180.00 m, N 30°00′ E; BC, 220.00 m, S 70°00′ E; CD, 150.00 m, S 20°00′ W. Course DA was not measured. How long is DA?
+A four-sided lot ABCD beside Kuya Ben's road is surveyed as a closed traverse. The known courses are: AB, 180.00 m, N 30°00′ E; BC, 220.00 m, S 70°00′ E; CD, 150.00 m, S 20°00′ W. Course DA was not measured. How long is DA?
 
 A. 305.74 m    B. 252.73 m    C. 353.22 m    D. 445.74 m
 
